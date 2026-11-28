@@ -1,4 +1,4 @@
-@php use App\Enums\KraStatus; @endphp
+@use('App\Enums\KraStatus')
 <x-onboarding.shell :step="$step" :steps="$steps" :progress="$progress" title="KYC via KRA"
     intro="SEBI requires every fee-paying client's KYC to be verified with a KYC Registration Agency (KRA). We only need your PAN; we look up your existing KYC record.">
 

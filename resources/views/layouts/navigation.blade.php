@@ -1,10 +1,10 @@
 @php
     $links = [
-        ['Dashboard', route('dashboard'), request()->routeIs('dashboard')],
-        ['Plans', route('plans.index'), request()->routeIs('plans.*', 'checkout.*')],
+        ['Research', route('dashboard'), request()->routeIs('dashboard')],
+        ['Subscription', route('subscriptions.index'), request()->routeIs('subscriptions.*', 'plans.*', 'checkout.*')],
         ['Payments', route('payments.index'), request()->routeIs('payments.*')],
-        ['Onboarding & KYC', route('onboarding.index', ['overview' => 1]), request()->routeIs('onboarding.*')],
-        ['Account', route('profile.edit'), request()->routeIs('profile.*')],
+        ['Complaints', route('complaints.index'), request()->routeIs('complaints.*')],
+        ['Profile & KYC', route('profile.kyc'), request()->routeIs('profile.*', 'onboarding.*')],
     ];
 @endphp
 <nav x-data="siteNav" @keydown.escape.window="close()" class="sticky top-0 z-40 border-b border-sand-300/60 bg-canvas/95 backdrop-blur" aria-label="Client portal">

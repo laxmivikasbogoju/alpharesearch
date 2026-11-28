@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClientProfileController;
+use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RecommendationFileController;
+use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlanController;
@@ -44,11 +49,23 @@ Route::get('/complaints-status', [CmsPageController::class, 'complaints'])->name
 |--------------------------------------------------------------------------
 */
 
-Route::get('/dashboard', function () {
-    return view('dashboard', [
-        'onboardingComplete' => app(\App\Services\OnboardingService::class)->isComplete(request()->user()),
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Dashboard = subscription status + research (locked state when not subscribed).
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Research report downloads: active subscription + per-file authorisation.
+    Route::get('/research/files/{file}', RecommendationFileController::class)
+        ->middleware(['subscribed', 'throttle:downloads'])
+        ->name('research.files.download');
+
+    Route::get('/subscription', [SubscriptionController::class, 'index'])->name('subscriptions.index');
+    Route::get('/my-profile', [ClientProfileController::class, 'show'])->name('profile.kyc');
+
+    Route::get('/complaints', [ComplaintController::class, 'index'])->name('complaints.index');
+    Route::get('/complaints/new', [ComplaintController::class, 'create'])->name('complaints.create');
+    Route::post('/complaints', [ComplaintController::class, 'store'])->middleware('throttle:complaints')->name('complaints.store');
+    Route::get('/complaints/{complaint:ticket_no}', [ComplaintController::class, 'show'])->name('complaints.show');
+});
 
 Route::middleware(['auth', 'verified'])->prefix('onboarding')->name('onboarding.')->controller(OnboardingController::class)->group(function () {
     Route::get('/', 'index')->name('index');

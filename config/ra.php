@@ -99,6 +99,9 @@ return [
         'decay_minutes' => 15,
     ],
 
+    // Extra line in the mandatory disclosure footer printed under every recommendation (admin-editable).
+    'recommendation_disclosure_note' => env('RA_RECOMMENDATION_DISCLOSURE_NOTE') ?: 'The Research Analyst and its associates have no financial interest, and do not hold 1% or more, in the subject company, and have received no compensation from it, unless stated in the call above.',
+
     // Staff inbox for new leads, payment submissions and complaints.
     'notify_email' => env('ADMIN_NOTIFY_EMAIL', env('RA_EMAIL', 'research@example.com')),
 
@@ -145,7 +148,7 @@ return [
         'compliance_officer.name', 'compliance_officer.email', 'compliance_officer.phone',
         'grievance_officer.name', 'grievance_officer.email',
         'cefcom_info_url', 'grievance.acknowledge_within_days', 'grievance.resolve_within_days',
-        'audit_status', 'gstin',
+        'audit_status', 'gstin', 'recommendation_disclosure_note',
         'analyst.qualifications', 'analyst.experience', 'analyst.bio', 'analyst.photo_url',
         'social.x', 'social.linkedin', 'social.youtube', 'social.instagram',
     ],

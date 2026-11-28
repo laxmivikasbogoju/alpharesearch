@@ -123,6 +123,17 @@ class DemoDataSeeder extends Seeder
             }
         }
 
+        // A sample research note PDF on the first call (stored on the private disk).
+        $first = Recommendation::where('instrument', 'RELIANCE')->first();
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML('<h1>Demo research note: RELIANCE</h1><p>Sample document for local testing only. Not a recommendation.</p>')->output();
+        $path = 'research/'.$first->id.'/demo-research-note.pdf';
+        \Illuminate\Support\Facades\Storage::disk('local')->put($path, $pdf);
+        \App\Models\RecommendationFile::create([
+            'recommendation_id' => $first->id, 'disk' => 'local', 'path' => $path,
+            'original_name' => 'RELIANCE-research-note.pdf', 'mime' => 'application/pdf',
+            'size' => strlen($pdf), 'uploaded_by' => $admin->id,
+        ]);
+
         // One unpublished draft so the admin "Publish" flow can be tried.
         Recommendation::factory()->create([
             'plan_id' => $swing->id, 'segment' => 'equity_cash', 'instrument' => 'MARUTI',

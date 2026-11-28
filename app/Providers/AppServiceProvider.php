@@ -93,6 +93,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Onboarding writes and OTP sends.
         RateLimiter::for('onboarding', fn (Request $request) => Limit::perMinute(20)->by('onb:'.($request->user()?->id ?: $request->ip())));
+        RateLimiter::for('complaints', fn (Request $request) => Limit::perHour(5)->by('cmp:'.($request->user()?->id ?: $request->ip())));
+        RateLimiter::for('downloads', fn (Request $request) => Limit::perMinute(30)->by('dl:'.($request->user()?->id ?: $request->ip())));
         RateLimiter::for('payments', fn (Request $request) => Limit::perHour(10)->by('pay:'.($request->user()?->id ?: $request->ip())));
         RateLimiter::for('otp', fn (Request $request) => Limit::perHour(5)->by('otp:'.($request->user()?->id ?: $request->ip())));
     }
