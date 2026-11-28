@@ -23,15 +23,20 @@ class CmsPageSeeder extends Seeder
         'mitc' => ['Most Important Terms & Conditions (MITC)', 'The key terms every client must read before subscribing.'],
     ];
 
+    /** Pages used inside the client portal, not listed under public disclosures. */
+    public const INTERNAL_PAGES = [
+        'cefcom-instructions' => ['How to pay via CeFCoM', 'Step-by-step instructions shown on the checkout page.'],
+    ];
+
     public function run(): void
     {
         $order = 1;
-        foreach (self::PAGES as $slug => [$title, $summary]) {
+        foreach (self::PAGES + self::INTERNAL_PAGES as $slug => [$title, $summary]) {
             CmsPage::firstOrCreate(['slug' => $slug], [
                 'title' => $title,
                 'summary' => $summary,
                 'body' => file_get_contents(__DIR__."/cms/{$slug}.html"),
-                'show_in_disclosures' => true,
+                'show_in_disclosures' => array_key_exists($slug, self::PAGES),
                 'sort_order' => $order++,
             ]);
         }

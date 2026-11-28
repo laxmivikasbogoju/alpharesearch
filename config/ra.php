@@ -90,6 +90,9 @@ return [
         'max_attempts' => 5,
     ],
 
+    // Fee collection gateway (see App\Services\Payments\PaymentGateway). Only "cefcom_manual" exists today.
+    'payment_gateway' => env('PAYMENT_GATEWAY', 'cefcom_manual'),
+
     // Client login lockout: N failed attempts per email+IP within the window → locked for the window.
     'login_lockout' => [
         'max_attempts' => 5,

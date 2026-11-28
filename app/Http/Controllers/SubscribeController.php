@@ -24,7 +24,7 @@ class SubscribeController extends Controller
             return redirect()->route('register')->with('status', "You've chosen the {$plan->name} plan. Create your account to continue.");
         }
 
-        // Phase 4 replaces this with the payment/checkout route once onboarding is complete.
-        return redirect()->route('dashboard');
+        // Checkout is behind `onboarded:pay`, which sends unfinished clients to onboarding first.
+        return redirect()->route('checkout.show', $plan);
     }
 }

@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CmsPageController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\DisclaimerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadController;
@@ -63,6 +66,23 @@ Route::middleware(['auth', 'verified'])->prefix('onboarding')->name('onboarding.
         Route::post('/mobile/verify', 'verifyOtp')->name('otp.verify');
     });
     Route::post('/mobile/resend', 'resendOtp')->middleware('throttle:otp')->name('otp.resend');
+});
+
+// Plans, checkout & payments
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/plans', [PlanController::class, 'index'])->name('plans.index');
+
+    Route::middleware('onboarded:pay')->group(function () {
+        Route::get('/plans/{plan:slug}/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
+        Route::post('/plans/{plan:slug}/checkout', [CheckoutController::class, 'store'])
+            ->middleware('throttle:payments')
+            ->name('checkout.store');
+    });
+
+    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
+    Route::get('/payments/{payment}', [PaymentController::class, 'show'])->name('payments.show');
+    Route::get('/payments/{payment}/proof', [PaymentController::class, 'proof'])->name('payments.proof');
+    Route::get('/payments/{payment}/invoice', [PaymentController::class, 'invoice'])->name('payments.invoice');
 });
 
 Route::middleware('auth')->group(function () {

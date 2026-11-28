@@ -9,7 +9,13 @@ use App\Services\Kra\KraVerificationService;
 use App\Services\Kra\ManualKraVerification;
 use App\Services\Otp\LogOtpSender;
 use App\Services\Otp\MobileOtpService;
+use App\Services\Payments\CefcomManualGateway;
+use App\Services\Payments\PaymentGateway;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use Spatie\Activitylog\Facades\CauserResolver;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -27,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
             default => new ManualKraVerification,
         });
 
+        // Fee collection gateway. Add new implementations of PaymentGateway here (e.g. a CeFCoM API).
+        $this->app->bind(PaymentGateway::class, fn ($app) => match (config('ra.payment_gateway')) {
+            default => $app->make(CefcomManualGateway::class),
+        });
+
         // Mobile OTP: null sender = disabled. Register an SMS gateway sender here when available.
         $this->app->bind(MobileOtpService::class, fn () => new MobileOtpService(match (config('ra.mobile_otp.driver')) {
             'log' => new LogOtpSender,
@@ -37,6 +48,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::subscribe(AuthEventSubscriber::class);
+
+        // Audit log "causer": prefer the admin session, else the client session.
+        // An explicit ->causedBy($model|$id) always wins.
+        CauserResolver::resolveUsing(fn ($subject = null) => match (true) {
+            $subject instanceof Model => $subject,
+            $subject !== null => User::find($subject),
+            default => Auth::guard('admin')->user() ?? Auth::guard('web')->user(),
+        });
 
         // Password policy for clients and admins.
         Password::defaults(fn () => Password::min(10)->letters()->numbers()->max(128));
@@ -74,6 +93,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Onboarding writes and OTP sends.
         RateLimiter::for('onboarding', fn (Request $request) => Limit::perMinute(20)->by('onb:'.($request->user()?->id ?: $request->ip())));
+        RateLimiter::for('payments', fn (Request $request) => Limit::perHour(10)->by('pay:'.($request->user()?->id ?: $request->ip())));
         RateLimiter::for('otp', fn (Request $request) => Limit::perHour(5)->by('otp:'.($request->user()?->id ?: $request->ip())));
     }
 }

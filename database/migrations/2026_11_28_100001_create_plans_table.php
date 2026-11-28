@@ -13,11 +13,12 @@ return new class extends Migration
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('segment', 50)->index();          // e.g. equity_cash, fno, commodity
+            $table->string('min_risk_category', 20)->nullable(); // clients below this get a suitability warning
             $table->string('tagline')->nullable();
             $table->text('description')->nullable();
             $table->unsignedSmallInteger('duration_days');
             $table->decimal('fee', 12, 2);                    // base fee, excl. GST
-            $table->decimal('gst_percent', 5, 2)->default(18);
+            $table->decimal('gst_percent', 5, 2)->default(0);       // 0 = not GST-registered
             $table->json('features')->nullable();            // list of strings
             $table->boolean('is_active')->default(true)->index();
             $table->boolean('is_featured')->default(false);

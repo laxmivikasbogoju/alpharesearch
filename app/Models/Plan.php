@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RiskCategory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -25,7 +26,7 @@ class Plan extends Model
     ];
 
     protected $fillable = [
-        'name', 'slug', 'segment', 'tagline', 'description', 'duration_days',
+        'name', 'slug', 'segment', 'min_risk_category', 'tagline', 'description', 'duration_days',
         'fee', 'gst_percent', 'features', 'is_active', 'is_featured', 'sort_order',
     ];
 
@@ -38,12 +39,31 @@ class Plan extends Model
             'is_active' => 'boolean',
             'is_featured' => 'boolean',
             'duration_days' => 'integer',
+            'min_risk_category' => RiskCategory::class,
         ];
     }
 
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('sort_order')->orderBy('fee');
+    }
+
+    public function hasGst(): bool
+    {
+        return (float) $this->gst_percent > 0;
+    }
+
+    /** False when the client's risk category is below the plan's minimum (they get a warning, not a block). */
+    public function isSuitableFor(User $user): bool
+    {
+        if (! $this->min_risk_category) {
+            return true;
+        }
+
+        $rank = [RiskCategory::Conservative->value => 1, RiskCategory::Moderate->value => 2, RiskCategory::Aggressive->value => 3];
+
+        return $user->risk_category !== null
+            && $rank[$user->risk_category->value] >= $rank[$this->min_risk_category->value];
     }
 
     protected function gstAmount(): Attribute

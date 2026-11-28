@@ -26,6 +26,8 @@ return new class extends Migration
             $table->timestamp('verified_at')->nullable();
             $table->text('rejection_reason')->nullable();
             $table->string('invoice_no', 50)->nullable()->unique();
+            $table->string('invoice_path')->nullable();      // private disk
+            $table->timestamp('suitability_acknowledged_at')->nullable(); // client accepted a risk-mismatch warning
             $table->json('gateway_payload')->nullable();     // for future gateway integrations
             $table->timestamps();
             $table->index(['user_id', 'status']);

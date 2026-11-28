@@ -1,6 +1,8 @@
 @php
     $links = [
         ['Dashboard', route('dashboard'), request()->routeIs('dashboard')],
+        ['Plans', route('plans.index'), request()->routeIs('plans.*', 'checkout.*')],
+        ['Payments', route('payments.index'), request()->routeIs('payments.*')],
         ['Onboarding & KYC', route('onboarding.index', ['overview' => 1]), request()->routeIs('onboarding.*')],
         ['Account', route('profile.edit'), request()->routeIs('profile.*')],
     ];

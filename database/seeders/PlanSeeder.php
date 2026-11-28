@@ -49,14 +49,15 @@ class PlanSeeder extends Seeder
                 'slug' => 'derivatives-monthly',
                 'name' => 'Derivatives (F&O)',
                 'segment' => 'fno',
+                'min_risk_category' => 'aggressive',
                 'tagline' => 'Index & stock derivative research for experienced, high-risk-tolerance clients.',
-                'description' => 'Only suitable for clients whose risk profile is Aggressive. Most individual F&O traders incur losses (SEBI study).',
+                'description' => 'Designed for clients whose risk profile is Aggressive. Most individual F&O traders incur net losses (SEBI study).',
                 'duration_days' => 30,
                 'fee' => 4999,
                 'features' => [
                     'Index and stock F&O research calls',
                     'Strict stop-loss on every call',
-                    'Available only to Aggressive risk profiles',
+                    'Suited to Aggressive risk profiles; others must acknowledge a suitability warning',
                     'Real-time updates in your dashboard',
                 ],
                 'is_featured' => false,
@@ -65,7 +66,7 @@ class PlanSeeder extends Seeder
         ];
 
         foreach ($plans as $plan) {
-            Plan::updateOrCreate(['slug' => $plan['slug']], $plan + ['gst_percent' => 18, 'is_active' => true]);
+            Plan::updateOrCreate(['slug' => $plan['slug']], $plan + ['gst_percent' => 0, 'is_active' => true]);
         }
     }
 }

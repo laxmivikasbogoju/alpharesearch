@@ -24,7 +24,7 @@ class Payment extends Model
         'amount_paid', 'paid_on', 'screenshot_path', 'client_remarks', 'gateway_payload',
     ];
 
-    protected $hidden = ['screenshot_path'];
+    protected $hidden = ['screenshot_path', 'invoice_path'];
 
     protected function casts(): array
     {
@@ -36,6 +36,7 @@ class Payment extends Model
             'amount_paid' => 'decimal:2',
             'paid_on' => 'date',
             'verified_at' => 'datetime',
+            'suitability_acknowledged_at' => 'datetime',
             'gateway_payload' => 'array',
         ];
     }

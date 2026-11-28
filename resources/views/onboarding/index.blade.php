@@ -27,8 +27,14 @@
         @if ($next)
             <a href="{{ route('onboarding.'.$next) }}" class="btn-primary">Continue: {{ \App\Services\OnboardingService::STEPS[$next] }} <x-site.icon name="arrow-right" class="h-4 w-4" /></a>
         @elseif ($canPay)
-            <p class="text-sm text-ink-700">You're all set. Choose a research plan to subscribe.</p>
-            <a href="{{ route('home') }}#plans" class="btn-primary mt-4">View research plans <x-site.icon name="arrow-right" class="h-4 w-4" /></a>
+            @php $intended = $intendedPlanId ? \App\Models\Plan::active()->find($intendedPlanId) : null; @endphp
+            @if ($intended)
+                <p class="text-sm text-ink-700">You're all set. Continue to pay for the plan you chose.</p>
+                <a href="{{ route('checkout.show', $intended) }}" class="btn-primary mt-4">Continue to {{ $intended->name }} <x-site.icon name="arrow-right" class="h-4 w-4" /></a>
+            @else
+                <p class="text-sm text-ink-700">You're all set. Choose a research plan to subscribe.</p>
+                <a href="{{ route('plans.index') }}" class="btn-primary mt-4">View research plans <x-site.icon name="arrow-right" class="h-4 w-4" /></a>
+            @endif
         @else
             <p class="flex gap-2 text-sm text-ink-700">
                 <x-site.icon name="clock" class="h-5 w-5 flex-none text-amber-600" />

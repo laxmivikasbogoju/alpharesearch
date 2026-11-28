@@ -48,3 +48,18 @@ function something()
 {
     // ..
 }
+
+/**
+ * A client who has completed onboarding (profile, KRA verified, risk profile, current consents).
+ * Requires CMS pages to be seeded for the consent versions to match.
+ */
+function readyClient(array $attributes = []): \App\Models\User
+{
+    $user = \App\Models\User::factory()->onboarded()->create($attributes);
+
+    foreach (app(\App\Services\OnboardingService::class)->currentDocumentVersions() as $doc => $version) {
+        \App\Models\Consent::create(['user_id' => $user->id, 'document' => $doc, 'version' => $version, 'accepted_at' => now()]);
+    }
+
+    return $user;
+}

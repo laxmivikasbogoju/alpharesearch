@@ -3,7 +3,7 @@
         <div class="max-w-2xl">
             <p class="eyebrow">Research Plans</p>
             <h2 id="plans-title" class="section-title mt-2">Choose the research that fits your horizon</h2>
-            <p class="mt-4 text-ink-600">Fees are shown inclusive of GST. Fees are collected in advance through SEBI's Centralised Fee Collection Mechanism (CeFCoM), never into personal accounts.</p>
+            <p class="mt-4 text-ink-600">Fees shown are the total amount payable{{ $plans->contains(fn ($p) => $p->hasGst()) ? " (inclusive of GST)" : "" }}. They are collected in advance through SEBI's Centralised Fee Collection Mechanism (CeFCoM), never into personal accounts.</p>
         </div>
 
         <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -23,7 +23,11 @@
                             <span class="font-display text-3xl font-semibold text-ink-900">{{ inr($plan->total_fee, 0) }}</span>
                             <span class="text-sm text-ink-500">/ {{ $plan->duration_label }}</span>
                         </p>
-                        <p class="mt-1 text-xs text-ink-500">{{ inr($plan->fee) }} + {{ rtrim(rtrim(number_format((float) $plan->gst_percent, 2), '0'), '.') }}% GST ({{ inr($plan->gst_amount) }}) · incl. GST</p>
+                        @if ($plan->hasGst())
+                            <p class="mt-1 text-xs text-ink-500">{{ inr($plan->fee) }} + {{ rtrim(rtrim(number_format((float) $plan->gst_percent, 2), '0'), '.') }}% GST ({{ inr($plan->gst_amount) }}) · incl. GST</p>
+                        @else
+                            <p class="mt-1 text-xs text-ink-500">Total fee payable in advance · no GST charged</p>
+                        @endif
                     </div>
 
                     <ul class="mt-5 flex-1 space-y-2.5 text-sm text-ink-700">
