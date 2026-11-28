@@ -114,3 +114,25 @@ it('drains the database queue from the scheduler', function () {
 
     expect(DB::table('jobs')->count())->toBe(0)->and(DB::table('failed_jobs')->count())->toBe(0);
 });
+
+it('creates admins and resets admin 2FA from the command line', function () {
+    $this->artisan('ra:make-admin', ['email' => 'Ops@Example.com', '--name' => 'Ops'])
+        ->expectsQuestion('Password (min 12 characters, letters and numbers)', 'short')
+        ->assertFailed();
+
+    $this->artisan('ra:make-admin', ['email' => 'Ops@Example.com', '--name' => 'Ops'])
+        ->expectsQuestion('Password (min 12 characters, letters and numbers)', 'Long-Enough-Pass-1')
+        ->assertSuccessful();
+
+    $admin = App\Models\User::where('email', 'ops@example.com')->firstOrFail();
+    expect($admin->isAdmin())->toBeTrue()->and($admin->canAccessPanel(Filament\Facades\Filament::getPanel('admin')))->toBeTrue();
+
+    $admin->forceFill(['two_factor_secret' => 'SECRET', 'two_factor_confirmed_at' => now()])->save();
+    $this->artisan('ra:reset-admin-2fa', ['email' => 'ops@example.com'])
+        ->expectsConfirmation('Reset two-factor authentication for ops@example.com?', 'yes')
+        ->assertSuccessful();
+    expect($admin->fresh()->two_factor_confirmed_at)->toBeNull();
+
+    $client = readyClient();
+    $this->artisan('ra:reset-admin-2fa', ['email' => $client->email])->assertFailed();
+});

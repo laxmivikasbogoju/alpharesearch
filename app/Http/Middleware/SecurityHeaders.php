@@ -30,6 +30,9 @@ class SecurityHeaders
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
         $headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $headers->remove('X-Powered-By');
+        if (! headers_sent()) {
+            header_remove('X-Powered-By'); // added by PHP itself (expose_php), not by the Response
+        }
 
         if ($request->isSecure() && config('ra.security.hsts_max_age') > 0) {
             $headers->set('Strict-Transport-Security', 'max-age='.config('ra.security.hsts_max_age'));

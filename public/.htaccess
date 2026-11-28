@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Force HTTPS for everything, including static files (Laravel also redirects in ForceHttps).
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Never serve dotfiles (.env, .git, ...) should any end up in the web root.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -22,4 +31,19 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    # Static files bypass Laravel, so give them the basic protections here too.
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Vite output is content-hashed: cache it for a year.
+<IfModule mod_expires.c>
+    <FilesMatch "\.(css|js|woff2)$">
+        ExpiresActive On
+        ExpiresDefault "access plus 1 year"
+    </FilesMatch>
 </IfModule>
