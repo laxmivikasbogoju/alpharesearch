@@ -12,7 +12,8 @@ class Lead extends Model
 {
     use LogsActivity;
 
-    protected $fillable = ['name', 'phone', 'email', 'plan_id', 'message', 'consent', 'ip', 'user_agent'];
+    // status/admin_notes are set by staff in the admin panel; the public form passes an explicit whitelist.
+    protected $fillable = ['name', 'phone', 'email', 'plan_id', 'message', 'consent', 'ip', 'user_agent', 'status', 'admin_notes'];
 
     protected function casts(): array
     {

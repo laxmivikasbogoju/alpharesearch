@@ -26,7 +26,7 @@ class ComplaintAcknowledgedMail extends Mailable implements ShouldQueue
     {
         return new Content(markdown: 'mail.complaint-acknowledged', with: [
             'complaint' => $this->complaint,
-            'url' => route('complaints.show', $this->complaint),
+            'url' => $this->complaint->user_id ? route('complaints.show', $this->complaint) : null,
         ]);
     }
 }

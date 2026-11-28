@@ -34,6 +34,17 @@ class AuthEventSubscriber
         $user = $event->user instanceof User ? $event->user : null;
         $email = $event->credentials['email'] ?? null;
 
+        // The admin login constrains the lookup (role/is_active), so a refused account arrives with user = null.
+        if (! $user && $email && array_diff_key($event->credentials, array_flip(['email', 'password']))) {
+            $existing = User::where('email', strtolower($email))->first();
+            if ($existing) {
+                $reason = ! $existing->is_active ? 'inactive' : (! $existing->isAdmin() ? 'not_admin' : 'wrong_password');
+                $this->logger->log(LoginEvent::Failed, $event->guard, $existing, $email, $reason);
+
+                return;
+            }
+        }
+
         $this->logger->log(LoginEvent::Failed, $event->guard, $user, $email, $this->failureReason($event, $user));
     }
 

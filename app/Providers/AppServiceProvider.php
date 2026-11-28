@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Spatie\Activitylog\Facades\CauserResolver;
+use Spatie\Activitylog\Models\Activity;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -55,6 +56,13 @@ class AppServiceProvider extends ServiceProvider
             $subject instanceof Model => $subject,
             $subject !== null => User::find($subject),
             default => Auth::guard('admin')->user() ?? Auth::guard('web')->user(),
+        });
+
+        // Record the request IP on every audit-log entry.
+        Activity::creating(function (Activity $activity) {
+            if (! app()->runningInConsole() || app()->runningUnitTests()) {
+                $activity->properties = collect($activity->properties)->put('ip', $activity->properties['ip'] ?? request()->ip());
+            }
         });
 
         // Password policy for clients and admins.
