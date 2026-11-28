@@ -22,7 +22,8 @@ class DatabaseSeeder extends Seeder
             CmsPageSeeder::class,
         ]);
 
-        if (! app()->isProduction() && config('ra.seed_demo_data')) {
+        // Demo data uses model factories (Faker is a dev dependency, absent after `composer install --no-dev`).
+        if (! app()->isProduction() && config('ra.seed_demo_data') && class_exists(\Faker\Factory::class)) {
             $this->call(DemoDataSeeder::class);
         }
     }
