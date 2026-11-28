@@ -82,6 +82,165 @@ The suite has 123 tests. They cover the required flows:
 
 They also cover security headers, the idle timeout, device logout, every scheduled command and the admin screens.
 
+<details>
+<summary><strong>All 123 test cases</strong> (click to expand)</summary>
+
+**Public site** (`tests/Feature/PublicSiteTest.php`)
+
+1. Renders the landing page with all sections and registration numbers
+2. Renders every regulatory page at its own URL with tokens replaced (8 pages: `/disclosures`, `/investor-charter`, `/terms`, `/privacy`, `/refund-policy`, `/mitc`, `/disclaimer`, `/complaints-status`)
+3. Never exposes non-public config values through CMS tokens
+4. Uses admin setting overrides over `.env` values
+5. Sanitises CMS HTML
+6. Logs the disclaimer acknowledgement and sets a 30-day cookie
+7. Hides the disclaimer gate once acknowledged for the current version
+8. Stores a callback lead and queues an email to the admin
+9. Validates the lead form and requires consent
+10. Silently drops honeypot (bot) submissions
+11. Rate limits the lead form
+12. Sends guests choosing a plan to registration and remembers the plan
+
+**Registration and login** (`tests/Feature/Auth/*`)
+
+1. Login screen can be rendered
+2. Users can authenticate using the login screen
+3. Users cannot authenticate with an invalid password
+4. Users can log out
+5. Registration screen can be rendered
+6. New users can register, become clients and are sent to onboarding
+7. Registration enforces password policy, mobile format and risk acknowledgement
+8. Unverified users are sent to email verification before onboarding
+9. Email verification screen can be rendered
+10. Email can be verified
+11. Email is not verified with an invalid hash
+12. Confirm-password screen can be rendered
+13. Password can be confirmed
+14. Password is not confirmed with an invalid password
+15. Reset-password link screen can be rendered
+16. Reset-password link can be requested
+17. Reset-password screen can be rendered
+18. Password can be reset with a valid token
+19. Password can be updated
+20. Correct current password must be provided to update the password
+
+**Login logging and lockout** (`tests/Feature/LoginLoggingTest.php`)
+
+1. Logs a successful login with parsed user agent and updates last login
+2. Logs failed logins with a reason, including unknown emails
+3. Locks out after 5 failed attempts within 15 minutes and logs the lockout
+4. Refuses deactivated accounts and admins on the client login and logs why
+5. Logs logout
+6. Signs out a client whose account is deactivated mid-session
+
+**Onboarding: profile, KYC, risk, consents** (`tests/Feature/OnboardingTest.php`)
+
+1. Walks a client through all four steps and records everything
+2. Does not let clients skip ahead
+3. Rejects minors, bad PAN formats and duplicate PANs
+4. Gates payment on onboarding and on KRA verification
+5. Lets payment proceed without verification when the RA disables that requirement
+6. Requires fresh consent when a document version changes
+7. Requires a fresh PAN when KYC is rejected, and locks name/PAN once verified
+8. Scores the risk questionnaire into categories with caps
+9. Requires an OTP when mobile verification is enabled
+
+**Payments, invoices and subscriptions** (`tests/Feature/PaymentFlowTest.php`)
+
+1. Shows the invoice summary and CeFCoM instructions on checkout
+2. Blocks checkout until onboarding and KYC verification are complete
+3. Creates a pending payment with a private screenshot and notifies staff and client
+4. Validates amount, reference uniqueness, date and upload type/size
+5. Requires a suitability acknowledgement when the plan exceeds the client's risk profile
+6. Verifies a payment → subscription active → invoice → recommendation visible
+7. Extends an existing subscription instead of overlapping it, and numbers invoices sequentially
+8. Rejects a payment with a reason and lets the client resubmit
+9. Only lets admins verify or reject
+10. Never lets a client see another client's payment, proof or invoice
+11. Regenerates a missing invoice PDF on download
+12. Sends logged-in clients from a plan card straight to checkout
+
+**Client portal** (`tests/Feature/ClientPortalTest.php`)
+
+1. Shows a locked state with no research to clients without a subscription
+2. Hides research once the subscription has expired
+3. Shows only published research for the client's active plans, with disclosure footer and timeline
+4. Shows "Expiring in N days" close to the end date
+5. Filters research by status, segment and date range
+6. Serves research PDFs only to subscribers of that plan
+7. Blocks downloads for drafts and withdrawn (soft-deleted) recommendations
+8. Lets a client raise and track a complaint with a ticket number
+9. Validates complaints and keeps them private to their owner
+10. Renders the subscription and profile & KYC pages with masked PAN
+
+**Client profile** (`tests/Feature/ProfileTest.php`)
+
+1. Profile page is displayed
+2. Email can be updated and must be re-verified
+3. Email verification status is unchanged when the email address is unchanged
+4. Clients cannot delete their account online (record retention)
+
+**Admin console** (`tests/Feature/AdminPanelTest.php`)
+
+1. Keeps clients and guests out of the admin console
+2. Forces 2FA enrolment, then a per-session challenge
+3. Accepts a recovery code once
+4. Logs admin logins, refuses non-admins and locks out after repeated failures
+5. Renders every admin screen
+6. Creates a draft recommendation with a PDF, publishes it once and notifies subscribers
+7. Records post-publish changes as updates and withdraws with a reason
+8. Verifies and rejects payments from the table, with audit trail
+9. Exports payments as CSV including only filtered rows
+10. Lets admins set KRA status (remarks required for rejection) and deactivate clients
+11. Updates complaints with resolution and regenerates public stats
+12. Versions CMS edits and sanitises HTML
+13. Saves setting overrides and falls back to `.env` when cleared
+14. Shows dashboard widgets with live figures
+15. Keeps login logs and audit log read-only
+16. Blocks clients from admin-only file routes
+
+**Security** (`tests/Feature/SecurityTest.php`)
+
+1. Sends security headers with a nonce-based CSP on public pages
+2. Relaxes script-src only for the admin console, never allowing third-party hosts
+3. Adds HSTS on https and redirects http to https when forced
+4. Signs clients out after 30 idle minutes and logs the reason
+5. Signs admins out after 30 idle minutes
+6. Answers idle Livewire requests with 419 so the page reloads to the login screen
+7. Ignores "remember me" so the idle timeout cannot be bypassed
+8. Logs out a client's other devices after confirming the password
+9. Rejects a session whose stored password hash is stale (another device after logout-others or a password change)
+10. Lets admins log out their other devices from the profile page
+11. Keeps secure session cookie settings for production
+
+**Scheduled jobs and commands** (`tests/Feature/SchedulerTest.php`)
+
+1. Registers every scheduled job on the single cron entry
+2. Expires subscriptions past their end date
+3. Sends 7-day and 1-day renewal reminders once each
+4. Skips reminders for clients who already renewed or are deactivated
+5. Snapshots last month's complaint statistics on the 1st, keeping manual rows
+6. Drains the database queue from the scheduler
+7. Creates admins and resets admin 2FA from the command line
+
+**Data model rules** (`tests/Feature/DomainModelTest.php`)
+
+1. Encrypts PAN at rest, masks it for display and keeps a lookup hash
+2. Does not allow role escalation through mass assignment
+3. Only lets active admins into the Filament panel
+4. Scopes recommendations to the client's active subscriptions
+5. Freezes published recommendations and blocks hard deletes
+6. Generates sequential complaint ticket numbers
+7. Formats rupees with Indian digit grouping
+
+**Framework smoke tests** (`tests/Feature/ExampleTest.php`, `tests/Unit/ExampleTest.php`)
+
+1. Home page returns a successful response
+2. `true` is true (unit test placeholder)
+
+To run one group only, for example: `php artisan test tests/Feature/PaymentFlowTest.php`
+
+</details>
+
 ## How it fits together
 
 | Area | Where |
