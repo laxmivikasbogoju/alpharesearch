@@ -2,7 +2,15 @@
 
 namespace App\Providers;
 
+use App\Auth\AuthEventSubscriber;
 use App\Http\Controllers\DisclaimerController;
+use App\Services\Kra\ApiKraVerification;
+use App\Services\Kra\KraVerificationService;
+use App\Services\Kra\ManualKraVerification;
+use App\Services\Otp\LogOtpSender;
+use App\Services\Otp\MobileOtpService;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -13,11 +21,26 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // KYC via KRA: manual (default) or future API integration.
+        $this->app->bind(KraVerificationService::class, fn () => match (config('ra.kra.driver')) {
+            'api' => new ApiKraVerification,
+            default => new ManualKraVerification,
+        });
+
+        // Mobile OTP: null sender = disabled. Register an SMS gateway sender here when available.
+        $this->app->bind(MobileOtpService::class, fn () => new MobileOtpService(match (config('ra.mobile_otp.driver')) {
+            'log' => new LogOtpSender,
+            default => null,
+        }));
     }
 
     public function boot(): void
     {
+        Event::subscribe(AuthEventSubscriber::class);
+
+        // Password policy for clients and admins.
+        Password::defaults(fn () => Password::min(10)->letters()->numbers()->max(128));
+
         $this->configureRateLimiting();
 
         // The public layout needs to know whether to render the disclaimer gate.
@@ -39,5 +62,18 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         RateLimiter::for('disclaimer', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));
+
+        // Account creation: 5 per hour per IP.
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(5)->by('register:'.$request->ip()));
+
+        // Password-reset emails: 5 per hour per IP and 3 per hour per email address.
+        RateLimiter::for('password-reset', fn (Request $request) => [
+            Limit::perHour(5)->by('pwreset-ip:'.$request->ip()),
+            Limit::perHour(3)->by('pwreset-email:'.strtolower((string) $request->input('email'))),
+        ]);
+
+        // Onboarding writes and OTP sends.
+        RateLimiter::for('onboarding', fn (Request $request) => Limit::perMinute(20)->by('onb:'.($request->user()?->id ?: $request->ip())));
+        RateLimiter::for('otp', fn (Request $request) => Limit::perHour(5)->by('otp:'.($request->user()?->id ?: $request->ip())));
     }
 }

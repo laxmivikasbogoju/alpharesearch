@@ -75,6 +75,27 @@ return [
         'fno_study_line' => '9 out of 10 individual traders in the equity Futures & Options segment incurred net losses (SEBI study, FY2022–FY2024).',
     ],
 
+    // KYC via KRA. "manual" = admin checks the KRA portal and marks status; "api" = future CVL/NDML/CAMS integration.
+    'kra' => [
+        'driver' => env('KRA_DRIVER', 'manual'),
+        // SEBI requires KYC of fee-paying clients: by default a client can pay only after KRA status is Verified.
+        'require_verified_before_payment' => (bool) env('KRA_REQUIRED_BEFORE_PAYMENT', true),
+    ],
+
+    // Mobile OTP verification during onboarding: "disabled" (no OTP) or "log" (writes the OTP to the log, for testing).
+    // Add an SMS gateway by implementing App\Services\Otp\OtpSender and registering it in AppServiceProvider.
+    'mobile_otp' => [
+        'driver' => env('MOBILE_OTP_DRIVER', 'disabled'),
+        'ttl_minutes' => 10,
+        'max_attempts' => 5,
+    ],
+
+    // Client login lockout: N failed attempts per email+IP within the window → locked for the window.
+    'login_lockout' => [
+        'max_attempts' => 5,
+        'decay_minutes' => 15,
+    ],
+
     // Staff inbox for new leads, payment submissions and complaints.
     'notify_email' => env('ADMIN_NOTIFY_EMAIL', env('RA_EMAIL', 'research@example.com')),
 

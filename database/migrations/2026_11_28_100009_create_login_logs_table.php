@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('guard', 20)->default('web');     // web (client) | admin
             $table->string('email_attempted')->nullable()->index();
             $table->string('event', 20)->index();            // App\Enums\LoginEvent
+            $table->string('reason', 50)->nullable();         // wrong_password, unknown_email, inactive, not_client, throttled
             $table->string('ip', 45)->nullable()->index();
             $table->text('user_agent')->nullable();
             $table->string('browser', 100)->nullable();

@@ -4,6 +4,7 @@ use App\Http\Controllers\CmsPageController;
 use App\Http\Controllers\DisclaimerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscribeController;
 use Illuminate\Support\Facades\Route;
@@ -41,13 +42,32 @@ Route::get('/complaints-status', [CmsPageController::class, 'complaints'])->name
 */
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return view('dashboard', [
+        'onboardingComplete' => app(\App\Services\OnboardingService::class)->isComplete(request()->user()),
+    ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware(['auth', 'verified'])->prefix('onboarding')->name('onboarding.')->controller(OnboardingController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+
+    Route::get('/profile', 'profile')->name('profile');
+    Route::get('/kyc', 'kyc')->name('kyc');
+    Route::get('/risk-profile', 'risk')->name('risk');
+    Route::get('/agreements', 'consents')->name('consents');
+
+    Route::middleware('throttle:onboarding')->group(function () {
+        Route::post('/profile', 'saveProfile')->name('profile.save');
+        Route::post('/kyc', 'saveKyc')->name('kyc.save');
+        Route::post('/risk-profile', 'saveRisk')->name('risk.save');
+        Route::post('/agreements', 'saveConsents')->name('consents.save');
+        Route::post('/mobile/verify', 'verifyOtp')->name('otp.verify');
+    });
+    Route::post('/mobile/resend', 'resendOtp')->middleware('throttle:otp')->name('otp.resend');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';

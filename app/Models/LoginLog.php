@@ -11,7 +11,7 @@ class LoginLog extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['user_id', 'guard', 'email_attempted', 'event', 'ip', 'user_agent', 'browser', 'os', 'device'];
+    protected $fillable = ['user_id', 'guard', 'email_attempted', 'event', 'reason', 'ip', 'user_agent', 'browser', 'os', 'device'];
 
     protected function casts(): array
     {
