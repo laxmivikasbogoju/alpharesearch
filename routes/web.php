@@ -1,11 +1,44 @@
 <?php
 
+use App\Http\Controllers\CmsPageController;
+use App\Http\Controllers\DisclaimerController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SubscribeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+/*
+|--------------------------------------------------------------------------
+| Public site
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', HomeController::class)->name('home');
+
+Route::post('/disclaimer/acknowledge', [DisclaimerController::class, 'store'])
+    ->middleware('throttle:disclaimer')
+    ->name('disclaimer.acknowledge');
+
+Route::post('/callback', [LeadController::class, 'store'])
+    ->middleware('throttle:leads')
+    ->name('leads.store');
+
+Route::get('/subscribe/{plan:slug}', SubscribeController::class)->name('subscribe');
+
+// Regulatory pages — each has its own linkable URL.
+foreach (CmsPageController::ROUTES as $uri => $slug) {
+    Route::get('/'.$uri, [CmsPageController::class, 'show'])
+        ->defaults('slug', $slug)
+        ->name('pages.'.$slug);
+}
+Route::get('/complaints-status', [CmsPageController::class, 'complaints'])->name('pages.complaints');
+
+/*
+|--------------------------------------------------------------------------
+| Client portal (expanded in Phases 3–5)
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/dashboard', function () {
     return view('dashboard');

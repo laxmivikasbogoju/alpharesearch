@@ -51,6 +51,30 @@ return [
     // Free-text shown in the "Annual compliance audit" block (admin-editable).
     'audit_status' => env('RA_AUDIT_STATUS', 'Annual compliance audit for FY 2025-26: to be updated.'),
 
+    // "About the Analyst" section.
+    'analyst' => [
+        'qualifications' => env('RA_ANALYST_QUALIFICATIONS', '[Qualifications, e.g. NISM Series XV certified · MBA (Finance)]'),
+        'experience' => env('RA_ANALYST_EXPERIENCE', '[Years of market experience]'),
+        'bio' => env('RA_ANALYST_BIO', 'A SEBI-registered Research Analyst focused on process-driven, documented research. Every recommendation carries a written rationale, a defined risk level and a published follow-up until it is closed.'),
+        'photo_url' => env('RA_ANALYST_PHOTO_URL', ''), // blank = placeholder illustration
+    ],
+
+    /*
+    | Regulator / public grievance resources. VERIFY these against sebi.gov.in
+    | before go-live (listed in COMPLIANCE_TODO.md).
+    */
+    'regulator' => [
+        'sebi_address' => 'Securities and Exchange Board of India, SEBI Bhavan, Plot No. C4-A, "G" Block, Bandra-Kurla Complex, Bandra (East), Mumbai 400051, Maharashtra',
+        'sebi_toll_free' => ['1800 266 7575', '1800 22 7575'],
+        'scores_url' => 'https://scores.sebi.gov.in',
+        'smart_odr_url' => 'https://smartodr.in',
+        'sebi_investor_url' => 'https://investor.sebi.gov.in',
+        'sebi_url' => 'https://www.sebi.gov.in',
+        'cybercrime_url' => 'https://cybercrime.gov.in',
+        'cybercrime_helpline' => '1930',
+        'fno_study_line' => '9 out of 10 individual traders in the equity Futures & Options segment incurred net losses (SEBI study, FY2022–FY2024).',
+    ],
+
     // Staff inbox for new leads, payment submissions and complaints.
     'notify_email' => env('ADMIN_NOTIFY_EMAIL', env('RA_EMAIL', 'research@example.com')),
 
@@ -98,6 +122,7 @@ return [
         'grievance_officer.name', 'grievance_officer.email',
         'cefcom_info_url', 'grievance.acknowledge_within_days', 'grievance.resolve_within_days',
         'audit_status', 'gstin',
+        'analyst.qualifications', 'analyst.experience', 'analyst.bio', 'analyst.photo_url',
         'social.x', 'social.linkedin', 'social.youtube', 'social.instagram',
     ],
 ];
