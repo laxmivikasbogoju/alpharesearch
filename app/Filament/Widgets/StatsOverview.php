@@ -17,6 +17,9 @@ class StatsOverview extends BaseWidget
 {
     protected static ?int $sort = 1;
 
+    // No auto-refresh: polling would keep idle admin sessions alive (see LogoutIdleSessions).
+    protected static ?string $pollingInterval = null;
+
     protected function getStats(): array
     {
         $monthStart = now()->startOfMonth();

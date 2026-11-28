@@ -94,6 +94,16 @@ return [
     'payment_gateway' => env('PAYMENT_GATEWAY', 'cefcom_manual'),
 
     // Client login lockout: N failed attempts per email+IP within the window → locked for the window.
+    'security' => [
+        // Signed-in clients and admins are logged out after this many idle minutes.
+        'idle_timeout_minutes' => (int) env('IDLE_TIMEOUT_MINUTES', 30),
+        // Redirect http:// to https:// and generate https URLs (on by default in production).
+        'force_https' => (bool) env('FORCE_HTTPS', env('APP_ENV') === 'production'),
+        // Content-Security-Policy and related headers.
+        'csp' => (bool) env('CSP_ENABLED', true),
+        'hsts_max_age' => (int) env('HSTS_MAX_AGE', 31536000),
+    ],
+
     'login_lockout' => [
         'max_attempts' => 5,
         'decay_minutes' => 15,

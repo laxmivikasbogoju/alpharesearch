@@ -37,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             // Separate guard: admin sessions are isolated from client sessions.
             ->authGuard('admin')
             ->login(Login::class)
-            ->profile(isSimple: false)
+            ->profile(\App\Filament\Pages\Auth\EditProfile::class, isSimple: false)
             ->brandName(fn () => ra_setting('brand').' · Admin')
             ->colors([
                 'primary' => Color::Teal,
@@ -45,7 +45,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             // No external font CDN on admin/auth pages.
             ->font('Inter', provider: \Filament\FontProviders\LocalFontProvider::class)
+            // No polling: it would keep idle sessions alive past the 30-minute timeout.
             ->databaseNotifications()
+            ->databaseNotificationsPolling(null)
             ->sidebarCollapsibleOnDesktop()
             ->navigationGroups([
                 NavigationGroup::make('Research'),
@@ -78,6 +80,7 @@ class AdminPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
+                \App\Http\Middleware\LogoutIdleSessions::class,
                 ShareErrorsFromSession::class,
                 VerifyCsrfToken::class,
                 SubstituteBindings::class,

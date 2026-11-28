@@ -62,7 +62,10 @@ class AuthEventSubscriber
             return;
         }
 
-        $this->logger->log(LoginEvent::Logout, $event->guard, $event->user, $event->user->email);
+        // Middleware that signs users out (idle timeout, deactivation) tags the request with a reason.
+        $reason = request()->attributes->get('logout_reason');
+
+        $this->logger->log(LoginEvent::Logout, $event->guard, $event->user, $event->user->email, $reason);
     }
 
     private function failureReason(Failed $event, ?User $user): string

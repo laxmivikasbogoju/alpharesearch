@@ -26,10 +26,7 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <label for="remember_me" class="flex items-center gap-2">
-            <input id="remember_me" type="checkbox" class="rounded border-sand-300 text-accent-700 focus:ring-accent-600" name="remember">
-            <span class="text-sm text-ink-600">Keep me signed in on this device</span>
-        </label>
+        <p class="text-xs text-ink-500">For your security you are signed out after {{ config('ra.security.idle_timeout_minutes') }} minutes of inactivity.</p>
 
         <x-primary-button class="w-full py-3">Log in</x-primary-button>
     </form>

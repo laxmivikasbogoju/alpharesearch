@@ -11,7 +11,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Only trust X-Forwarded-* from proxies listed in TRUSTED_PROXIES (e.g. a CDN). Empty on plain
+        // shared hosting, so login-log IPs cannot be spoofed with headers.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
+        $middleware->prepend(\App\Http\Middleware\ForceHttps::class);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+
+        // Invalidate other sessions when the password changes or "log out other devices" is used.
+        $middleware->authenticateSessions();
+
         $middleware->web(append: [
+            \App\Http\Middleware\LogoutIdleSessions::class,
             \App\Http\Middleware\EnsureAccountIsActive::class,
         ]);
 

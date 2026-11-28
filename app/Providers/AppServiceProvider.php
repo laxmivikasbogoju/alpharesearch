@@ -48,6 +48,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if (config('ra.security.force_https')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         Event::subscribe(AuthEventSubscriber::class);
 
         // Audit log "causer": prefer the admin session, else the client session.

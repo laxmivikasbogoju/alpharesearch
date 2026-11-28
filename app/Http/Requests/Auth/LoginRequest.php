@@ -43,7 +43,7 @@ class LoginRequest extends FormRequest
         $authenticated = Auth::guard('web')->attemptWhen(
             $this->only('email', 'password'),
             fn (User $user) => $user->is_active && $user->isClient(),
-            $this->boolean('remember'),
+            false, // no "remember me": it would bypass the 30-minute idle timeout
         );
 
         if (! $authenticated) {
