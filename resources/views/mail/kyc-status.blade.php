@@ -12,7 +12,7 @@ Your KYC verification status with {{ ra_setting('brand') }} is now **{{ $client-
 @if ($client->kra_status === \App\Enums\KraStatus::Verified)
 You can now choose a research plan and pay the fee through CeFCoM.
 @else
-Please review the remarks and update your KYC details, or contact {{ ra_setting('compliance_officer.email') }} for help.
+Please review the remarks and update your KYC details, or contact {{ ra_setting('email') }} for help.
 @endif
 
 <x-mail::button :url="$url">

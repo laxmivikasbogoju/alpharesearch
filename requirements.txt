@@ -1,0 +1,82 @@
+# Alpha Research: requirements
+#
+# This is a PHP/Laravel project, not Python. Do NOT run `pip install -r requirements.txt`.
+# Libraries are pinned in composer.json/composer.lock (PHP) and package.json/package-lock.json (JS).
+# This file lists what to install on the machine, then the commands that download everything else.
+
+# ---------------------------------------------------------------------------
+# 1. System software (install these first)
+# ---------------------------------------------------------------------------
+php>=8.3
+composer>=2.0
+node>=20
+npm>=10
+mysql>=8.0          # or mariadb>=10.6 (SQLite is fine for local development)
+
+# Required PHP extensions (enable in php.ini)
+ext-intl
+ext-gd
+ext-zip
+ext-bcmath
+ext-sodium
+ext-fileinfo
+ext-mbstring
+ext-pdo_mysql       # production
+ext-pdo_sqlite      # local development / tests
+ext-openssl
+ext-curl
+ext-dom
+ext-xml
+
+# ---------------------------------------------------------------------------
+# 2. Download all project dependencies (run from the project root)
+# ---------------------------------------------------------------------------
+#   composer install        # PHP packages (add --no-dev --optimize-autoloader on production)
+#   npm install             # front-end build tools
+#   npm run build           # compile CSS/JS into public/build
+#
+# Or run everything at once (also creates .env, app key and database tables):
+#   composer run setup
+
+# ---------------------------------------------------------------------------
+# 3. PHP packages (installed by `composer install`, listed for reference)
+# ---------------------------------------------------------------------------
+laravel/framework ^12.0
+filament/filament ^3.3
+laravel/tinker ^2.10.1
+barryvdh/laravel-dompdf ^3.1
+bacon/bacon-qr-code ^3.1
+pragmarx/google2fa ^9.1
+matomo/device-detector ^6.5
+spatie/laravel-activitylog ^4.12
+spatie/laravel-backup ^10.3
+
+# Development only
+fakerphp/faker ^1.23
+laravel/breeze ^2.4
+laravel/pail ^1.2.2
+laravel/pint ^1.24
+laravel/sail ^1.41
+mockery/mockery ^1.6
+nunomaduro/collision ^8.6
+pestphp/pest ^4.7
+pestphp/pest-plugin-laravel ^4.1
+
+# ---------------------------------------------------------------------------
+# 4. JS packages (installed by `npm install`, listed for reference; build-time only)
+# ---------------------------------------------------------------------------
+vite ^7.0.7
+laravel-vite-plugin ^2.0.0
+tailwindcss ^3.1.0
+@tailwindcss/forms ^0.5.2
+@tailwindcss/typography ^0.5.20
+@tailwindcss/vite ^4.0.0
+postcss ^8.4.31
+autoprefixer ^10.4.2
+alpinejs ^3.4.2
+@alpinejs/collapse ^3.17.5
+@alpinejs/focus ^3.17.5
+axios ^1.11.0
+concurrently ^9.0.1
+@fontsource-variable/inter ^5.3.0
+@fontsource-variable/fraunces ^5.3.0

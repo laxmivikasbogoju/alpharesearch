@@ -19,12 +19,6 @@
                     <dd><a href="tel:{{ preg_replace('/[^\d+]/', '', ra_setting('phone')) }}" class="font-medium text-ink-800 hover:text-accent-700">{{ ra_setting('phone') }}</a></dd>
                 </div>
             </dl>
-
-            <div class="mt-8 rounded-2xl border border-sand-300 bg-white p-5 text-sm">
-                <p class="font-semibold text-ink-900">Compliance Officer</p>
-                <p class="mt-1 text-ink-700">{{ ra_setting('compliance_officer.name') }}</p>
-                <p class="mt-0.5"><a href="mailto:{{ ra_setting('compliance_officer.email') }}" class="text-accent-700 hover:underline">{{ ra_setting('compliance_officer.email') }}</a> · {{ ra_setting('compliance_officer.phone') }}</p>
-            </div>
         </div>
 
         <div class="lg:col-span-7">
