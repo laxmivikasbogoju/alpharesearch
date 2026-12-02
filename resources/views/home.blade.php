@@ -1,0 +1,9 @@
+<x-site.layout>
+    @include('home.hero')
+    @include('home.about')
+    @include('home.plans')
+    @include('home.how-it-works')
+    @include('home.grievance')
+    @include('home.disclosures')
+    @include('home.contact')
+</x-site.layout>

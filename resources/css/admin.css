@@ -1,0 +1,18 @@
+/*
+ * Admin console (Filament) additions. Loaded on every panel page through a
+ * render hook in AdminPanelProvider; Filament's own theme stays untouched.
+ */
+
+/* Self-hosted Inter Variable: the same font files the public site uses (no external CDN).
+   The panel's font family is set to 'Inter Variable' in AdminPanelProvider. */
+@import '@fontsource-variable/inter';
+
+/* Same Inter character variants as the public site (body in app.css). */
+.fi-body {
+    font-feature-settings: 'cv11', 'ss01';
+}
+
+/* Utilities used by the custom 2FA views (resources/views/filament) that are
+   not part of Filament's precompiled stylesheet. */
+.fi-body .tracking-wider { letter-spacing: 0.05em; }
+.fi-body .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

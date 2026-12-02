@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\CmsPage;
+
+/**
+ * Renders CMS page bodies: replaces [[tokens]] with (escaped) RA settings
+ * and sanitises the result.
+ *
+ * Tokens are any key allowed by ra_setting(), e.g. [[brand]], [[sebi_reg_no]],
+ * [[compliance_officer.email]], [[grievance.resolve_within_days]].
+ */
+class CmsRenderer
+{
+    public static function render(CmsPage|string|null $pageOrHtml): string
+    {
+        $html = $pageOrHtml instanceof CmsPage ? $pageOrHtml->body : (string) $pageOrHtml;
+
+        // Only public, admin-editable keys may be used as tokens (never e.g. seed_admin.*).
+        $allowed = config('ra.editable', []);
+
+        $html = preg_replace_callback('/\[\[([a-z0-9_.]+)\]\]/i', function (array $m) use ($allowed) {
+            if (! in_array($m[1], $allowed, true)) {
+                return $m[0];
+            }
+            $value = ra_setting($m[1]);
+
+            return is_scalar($value) ? e((string) $value) : $m[0];
+        }, $html);
+
+        return HtmlSanitizer::clean($html);
+    }
+}
