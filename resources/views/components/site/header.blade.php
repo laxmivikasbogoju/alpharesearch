@@ -31,7 +31,7 @@
             @else
                 <a href="{{ route('register') }}" class="btn-outline">Subscribe</a>
                 <a href="{{ route('login') }}" class="btn-primary">
-                    <x-site.icon name="login" class="h-4 w-4" /> Client Login
+                    <x-site.icon name="login" class="h-4 w-4" /> Login
                 </a>
             @endauth
         </div>
@@ -54,7 +54,7 @@
                     <a href="{{ route('dashboard') }}" class="btn-primary col-span-2">My Dashboard</a>
                 @else
                     <a href="{{ route('register') }}" class="btn-outline">Subscribe</a>
-                    <a href="{{ route('login') }}" class="btn-primary">Client Login</a>
+                    <a href="{{ route('login') }}" class="btn-primary">Login</a>
                 @endauth
             </li>
         </ul>

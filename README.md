@@ -65,6 +65,89 @@ To send queued emails locally, run `php artisan queue:work` in a second terminal
 | Client | `sneha@demo.test` | `password` | KYC pending review |
 | Client | `vikram@demo.test` | `password` | just registered (starts onboarding) |
 
+## Run with Docker (any computer)
+
+For running and testing the site on a PC. It is **not** used on Hostinger shared hosting, which cannot run Docker (see [DEPLOY_HOSTINGER.md](DEPLOY_HOSTINGER.md)).
+
+Needs only [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/macOS) or Docker Engine with the Compose plugin (Linux). PHP, Composer, Node and MySQL are not needed on the machine. Start Docker Desktop and wait for "Engine running" before using the commands below.
+
+### First run
+
+```bash
+git clone <repo-url> alpharesearch
+cd alpharesearch
+cp .env.docker.example .env.docker      # Windows PowerShell: copy .env.docker.example .env.docker
+# edit .env.docker: ADMIN_EMAIL / ADMIN_PASSWORD (12+ chars), RA details, mail settings
+docker compose up -d --build
+docker compose ps                       # wait until web shows "(healthy)"
+```
+
+The first build takes 5–10 minutes; later starts take seconds. On first start the `web` container creates the tables and seeds the admin account, plans and CMS pages, and generates `APP_KEY`. Then open:
+
+| What | URL |
+|---|---|
+| Website | http://localhost:8080 |
+| Admin panel | http://localhost:8080/ra-console (`ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env.docker`, 2FA setup on first login) |
+| Mailbox (Mailpit) | http://localhost:8025 (emails land here while `.env.docker` uses the Mailpit settings from the example) |
+
+`.env.docker` holds real passwords, so it is git-ignored; only `.env.docker.example` (placeholders) is committed. Copy your filled-in `.env.docker` to another computer by hand.
+
+`SEED_DEMO_DATA=true` has no effect in Docker: the image is built without dev packages (Faker), so only the admin account, plans and CMS pages are seeded.
+
+Always open `localhost:8080`, not `127.0.0.1:8080`: cookies are per host name, and mixing the two causes 419 "Page Expired" errors.
+
+### Containers and data
+
+| Service | What it does |
+|---|---|
+| `web` | Apache + PHP 8.3 serving the site; runs migrations and first-time seeding on start |
+| `queue` | Queue worker (sends queued emails) |
+| `scheduler` | Laravel scheduler, replaces the Hostinger cron entry (expiries, reminders, backups) |
+| `db` | MySQL 8.4 (database `alpharesearch`, separate from the local SQLite database) |
+| `mailpit` | Catches outgoing email when `MAIL_HOST=mailpit` |
+
+Uploads, logs and the generated `APP_KEY` live in the `storage` volume; the database lives in the `mysql` volume. Both survive `stop`, `down` and rebuilds; only `down -v` deletes them.
+
+### Commands
+
+Run these from the project folder.
+
+| Task | Command |
+|---|---|
+| Start (after a reboot, or after `stop`) | `docker compose up -d` |
+| Stop (keeps containers and data) | `docker compose stop` |
+| Stop and remove containers (keeps data) | `docker compose down` |
+| Status / health | `docker compose ps` |
+| Rebuild after changing code, views or CSS | `docker compose up -d --build` |
+| Apply changes to `.env.docker` | `docker compose up -d` (recreates the containers) |
+| Follow logs | `docker compose logs -f web` (or `web queue scheduler`) |
+| Laravel log file | `docker compose exec web tail -n 50 storage/logs/laravel.log` |
+| Run an artisan command | `docker compose exec -u www-data web php artisan <command>` |
+| Create / promote an admin | `docker compose exec -u www-data web php artisan ra:make-admin you@example.com --name="Your Name"` |
+| Reset an admin's 2FA (lost phone) | `docker compose exec -u www-data web php artisan ra:reset-admin-2fa you@example.com` |
+| Tinker | `docker compose exec -u www-data web php artisan tinker` |
+| Shell inside the app | `docker compose exec -u www-data web bash` |
+| MySQL console | `docker compose exec db mysql -ualpharesearch -palpharesearch alpharesearch` |
+| Run a backup now | `docker compose exec -u www-data web php artisan backup:run` |
+| Start over: empty database and uploads | `docker compose down -v` then `docker compose up -d --build` |
+
+Notes:
+- Use `-u www-data` with `exec` so files the command creates (logs, cache) stay writable by the app.
+- Different port: set `APP_PORT=9000` (and `MAILPIT_PORT` for the mailbox) in your shell before `docker compose up -d`, and change `APP_URL` in `.env.docker` to `http://localhost:9000`.
+- Demo accounts: `SEED_DEMO_DATA=true` has no effect in Docker. The image is built without dev packages (Faker), so only the admin account, plans and CMS pages are seeded.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `docker: command not found` / cannot connect to the Docker daemon | Start Docker Desktop and wait for "Engine running". |
+| `env file .env.docker not found` | Copy `.env.docker.example` to `.env.docker` (see First run). |
+| `port is already allocated` | Another program uses 8080 or 8025: stop it, or use a different port (see Notes). |
+| `web` stays "starting" or keeps restarting | `docker compose logs web` shows the error, usually a wrong value in `.env.docker` (e.g. `ADMIN_PASSWORD` too short with `APP_ENV=production`). |
+| 419 "Page Expired" | Open the site at the exact address in `APP_URL` (`localhost`, not `127.0.0.1`) and refresh the page. |
+| Emails not arriving | With `MAIL_HOST=mailpit` they are at http://localhost:8025. With Gmail, `MAIL_PASSWORD` must be a 16-character App Password; check spam. |
+| Code changes not showing | `docker compose up -d --build` (the code is baked into the image). |
+
 ## Tests
 
 ```bash

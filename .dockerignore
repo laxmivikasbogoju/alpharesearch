@@ -1,0 +1,33 @@
+.git
+.github
+.idea
+.vscode
+.fleet
+.zed
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+
+# Local secrets and environment: containers get their settings from .env.docker
+.env
+.env.*
+!.env.example
+
+# Machine-specific caches (would reference dev-only packages)
+bootstrap/cache/*.php
+
+# Local runtime data
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+storage/app/public/*
+storage/app/backup-temp/*
+storage/pail
+database/*.sqlite
+.phpunit.cache
+.phpunit.result.cache
+*.log

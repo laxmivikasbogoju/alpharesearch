@@ -1,0 +1,76 @@
+# AlphaResearch: local / demo stack
+#
+#   cp .env.docker.example .env.docker    (first time only; .env.docker holds your settings and is git-ignored)
+#   docker compose up -d --build
+#
+#   Website        http://localhost:8080
+#   Admin panel    http://localhost:8080/ra-console   (login from ADMIN_EMAIL / ADMIN_PASSWORD in .env.docker)
+#   Mailbox        http://localhost:8025               (catches email when .env.docker uses MAIL_HOST=mailpit)
+
+x-app: &app
+  image: alpharesearch-app
+  pull_policy: never        # local image, built by the web service
+  env_file: .env.docker
+  restart: unless-stopped
+  volumes:
+    - storage:/var/www/html/storage
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *app
+    build: .
+    pull_policy: build
+    command: ["web"]
+    ports:
+      - "${APP_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  queue:
+    <<: *app
+    command: ["queue"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  scheduler:
+    <<: *app
+    command: ["scheduler"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: alpharesearch
+      MYSQL_USER: alpharesearch
+      MYSQL_PASSWORD: alpharesearch
+      MYSQL_ROOT_PASSWORD: alpharesearch-root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ualpharesearch", "-palpharesearch"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  storage:
+  mysql:
