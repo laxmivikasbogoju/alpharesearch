@@ -6,6 +6,8 @@ use App\Enums\KraStatus;
 use App\Enums\RiskCategory;
 use App\Enums\Role;
 use App\Enums\SubscriptionStatus;
+use App\Notifications\QueuedResetPassword;
+use App\Notifications\QueuedVerifyEmail;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -257,6 +259,20 @@ class User extends Authenticatable implements FilamentUser, HasName, MustVerifyE
     public function complaints(): HasMany
     {
         return $this->hasMany(Complaint::class);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Auth emails: queued so SMTP never runs inside the request          */
+    /* ------------------------------------------------------------------ */
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new QueuedVerifyEmail);
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new QueuedResetPassword($token));
     }
 
     /* ------------------------------------------------------------------ */

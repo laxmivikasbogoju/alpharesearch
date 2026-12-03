@@ -7,6 +7,9 @@ use App\Models\CmsPage;
 use App\Models\Consent;
 use App\Models\User;
 use App\Services\Otp\MobileOtpService;
+use App\Support\PublicContentCache;
+use Illuminate\Support\Facades\Cache;
+use WeakMap;
 
 /**
  * Onboarding steps, in order: profile → kyc → risk → consents.
@@ -22,7 +25,19 @@ class OnboardingService
         'consents' => 'Agreements',
     ];
 
-    public function __construct(private MobileOtpService $otp) {}
+    /**
+     * Per-request memo of the consents each user has accepted, keyed by the current Request object and then user id,
+     * so one onboarding/checkout request checks consents once even though progress(), nextStep(),
+     * canAccess(), isComplete() and canPay() all need it. Weak keys: a new request starts clean.
+     *
+     * @var WeakMap<object, array<int, list<string>>>
+     */
+    private WeakMap $consentMemo;
+
+    public function __construct(private MobileOtpService $otp)
+    {
+        $this->consentMemo = new WeakMap;
+    }
 
     public function isStepComplete(User $user, string $step): bool
     {
@@ -79,6 +94,7 @@ class OnboardingService
     /** Re-evaluate and stamp/clear onboarded_at. */
     public function sync(User $user): void
     {
+        $this->forget($user);
         $complete = $this->isComplete($user);
 
         if ($complete && ! $user->onboarded_at) {
@@ -91,19 +107,22 @@ class OnboardingService
     /** @return array<string, string> slug => current version label, e.g. 'terms' => 'v3' */
     public function currentDocumentVersions(): array
     {
-        $versions = CmsPage::whereIn('slug', array_keys(Consent::REQUIRED_DOCUMENTS))->pluck('version', 'slug');
+        // Changes only when an admin publishes a new CMS version; CmsPage events forget the key.
+        return Cache::rememberForever(PublicContentCache::DOCUMENT_VERSIONS, function () {
+            $versions = CmsPage::whereIn('slug', array_keys(Consent::REQUIRED_DOCUMENTS))->pluck('version', 'slug');
 
-        return collect(Consent::REQUIRED_DOCUMENTS)->keys()
-            ->mapWithKeys(fn ($slug) => [$slug => 'v'.($versions[$slug] ?? 1)])
-            ->all();
+            return collect(Consent::REQUIRED_DOCUMENTS)->keys()
+                ->mapWithKeys(fn ($slug) => [$slug => 'v'.($versions[$slug] ?? 1)])
+                ->all();
+        });
     }
 
     /** True if the user has accepted the current version of every required document. */
     public function hasCurrentConsents(User $user): bool
     {
-        $accepted = $user->consents()->get(['document', 'version'])
-            ->map(fn (Consent $c) => $c->document.'@'.$c->version)
-            ->all();
+        // Compared against the current versions on every call, so a newly published document
+        // version takes effect immediately; only the user's accepted list is memoised.
+        $accepted = $this->acceptedDocuments($user);
 
         foreach ($this->currentDocumentVersions() as $slug => $version) {
             if (! in_array($slug.'@'.$version, $accepted, true)) {
@@ -112,5 +131,32 @@ class OnboardingService
         }
 
         return true;
+    }
+
+    /** Drop the memoised consents for this user (Consent::created and saveConsents call this). */
+    public function forget(User|int $user): void
+    {
+        $request = request();
+        if (isset($this->consentMemo[$request])) {
+            $memo = $this->consentMemo[$request];
+            unset($memo[$user instanceof User ? $user->getKey() : $user]);
+            $this->consentMemo[$request] = $memo;
+        }
+    }
+
+    /** @return list<string> "document@version" entries the user has accepted, loaded once per request */
+    private function acceptedDocuments(User $user): array
+    {
+        $request = request();
+        $memo = $this->consentMemo[$request] ?? [];
+
+        if (! array_key_exists($user->getKey(), $memo)) {
+            $memo[$user->getKey()] = $user->consents()->get(['document', 'version'])
+                ->map(fn (Consent $c) => $c->document.'@'.$c->version)
+                ->all();
+            $this->consentMemo[$request] = $memo;
+        }
+
+        return $memo[$user->getKey()];
     }
 }

@@ -3,19 +3,17 @@
 namespace App\Services\Payments;
 
 use App\Enums\PaymentStatus;
+use App\Jobs\GenerateInvoiceAndNotify;
 use App\Mail\PaymentRejectedMail;
-use App\Mail\PaymentVerifiedMail;
 use App\Models\Payment;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\InvoiceService;
 use App\Services\SubscriptionService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
 use LogicException;
-use Throwable;
 
 /** Admin decisions on a payment. Each action is audited (activity log, causer = admin). */
 class PaymentVerificationService
@@ -55,14 +53,9 @@ class PaymentVerificationService
 
         $payment->refresh();
 
-        // PDF generation happens after commit; if it fails, the download route regenerates it on demand.
-        try {
-            $this->invoices->store($payment);
-        } catch (Throwable $e) {
-            Log::error('Invoice PDF generation failed', ['payment' => $payment->id, 'error' => $e->getMessage()]);
-        }
-
-        Mail::to($payment->user->email)->queue(new PaymentVerifiedMail($payment->fresh()));
+        // Invoice PDF (dompdf) and the client email run on the queue after commit, not in the admin's click.
+        // If the PDF is missing later, the download route and the email regenerate it on demand.
+        GenerateInvoiceAndNotify::dispatch($payment->id)->afterCommit();
 
         return $subscription;
     }

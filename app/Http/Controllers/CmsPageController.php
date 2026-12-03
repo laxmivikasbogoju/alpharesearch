@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CmsPage;
-use App\Models\ComplaintStat;
+use App\Support\PublicContentCache;
 use Illuminate\View\View;
 
 class CmsPageController extends Controller
@@ -29,8 +29,8 @@ class CmsPageController extends Controller
     public function complaints(): View
     {
         return view('pages.complaints', [
-            'complaintStats' => ComplaintStat::orderByDesc('month')->limit(24)->get(),
-            'complaintTrend' => ComplaintStat::annualTrend(),
+            'complaintStats' => PublicContentCache::latestComplaintStats(24),
+            'complaintTrend' => PublicContentCache::complaintTrend(),
         ]);
     }
 }

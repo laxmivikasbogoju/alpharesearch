@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicContentCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -44,7 +45,11 @@ class CmsPage extends Model
                     'created_by' => $page->updated_by,
                 ]);
             }
+
+            PublicContentCache::forgetCmsPage($page);
         });
+
+        static::deleted(fn (CmsPage $page) => PublicContentCache::forgetCmsPage($page));
     }
 
     public static function findBySlug(string $slug): ?self

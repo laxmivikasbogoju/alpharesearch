@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\OnboardingService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -20,6 +21,16 @@ class Consent extends Model
     protected function casts(): array
     {
         return ['accepted_at' => 'datetime'];
+    }
+
+    protected static function booted(): void
+    {
+        // OnboardingService memoises a user's accepted consents per request; a new consent must be seen at once.
+        static::created(function (Consent $consent) {
+            if (app()->resolved(OnboardingService::class)) {
+                app(OnboardingService::class)->forget($consent->user_id);
+            }
+        });
     }
 
     public function user(): BelongsTo

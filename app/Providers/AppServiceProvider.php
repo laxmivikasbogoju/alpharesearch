@@ -7,6 +7,7 @@ use App\Http\Controllers\DisclaimerController;
 use App\Services\Kra\ApiKraVerification;
 use App\Services\Kra\KraVerificationService;
 use App\Services\Kra\ManualKraVerification;
+use App\Services\OnboardingService;
 use App\Services\Otp\LogOtpSender;
 use App\Services\Otp\MobileOtpService;
 use App\Services\Payments\CefcomManualGateway;
@@ -38,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PaymentGateway::class, fn ($app) => match (config('ra.payment_gateway')) {
             default => $app->make(CefcomManualGateway::class),
         });
+
+        // One instance per request (its consent-check memo must not outlive the request or a queued job).
+        $this->app->scoped(OnboardingService::class);
 
         // Mobile OTP: null sender = disabled. Register an SMS gateway sender here when available.
         $this->app->bind(MobileOtpService::class, fn () => new MobileOtpService(match (config('ra.mobile_otp.driver')) {

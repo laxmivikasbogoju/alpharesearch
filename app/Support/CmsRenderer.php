@@ -13,9 +13,19 @@ use App\Models\CmsPage;
  */
 class CmsRenderer
 {
+    /** Saved pages are cached (sanitised output only); see PublicContentCache::renderedHtml(). */
     public static function render(CmsPage|string|null $pageOrHtml): string
     {
-        $html = $pageOrHtml instanceof CmsPage ? $pageOrHtml->body : (string) $pageOrHtml;
+        if ($pageOrHtml instanceof CmsPage && $pageOrHtml->exists && ! $pageOrHtml->isDirty('body')) {
+            return PublicContentCache::renderedHtml($pageOrHtml, fn () => self::renderHtml($pageOrHtml->body));
+        }
+
+        return self::renderHtml($pageOrHtml instanceof CmsPage ? $pageOrHtml->body : (string) $pageOrHtml);
+    }
+
+    private static function renderHtml(?string $html): string
+    {
+        $html = (string) $html;
 
         // Only public, admin-editable keys may be used as tokens (never e.g. seed_admin.*).
         $allowed = config('ra.editable', []);
