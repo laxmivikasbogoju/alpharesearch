@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicContentCache;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -27,6 +28,12 @@ class ComplaintStat extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::saved(fn () => PublicContentCache::forgetComplaintStats());
+        static::deleted(fn () => PublicContentCache::forgetComplaintStats());
+    }
+
     /** Indian financial year label for a date, e.g. 2026-11-01 => "2026-27". */
     public static function financialYearOf(DateTimeInterface $date): string
     {
@@ -43,7 +50,19 @@ class ComplaintStat extends Model
      */
     public static function annualTrend(): Collection
     {
-        return static::orderBy('month')->get()
+        return static::annualTrendFrom(static::orderBy('month')->get());
+    }
+
+    /**
+     * Same as annualTrend(), computed from rows already loaded (any order), so callers that
+     * also show the monthly table need only one query.
+     *
+     * @param  Collection<int, self>  $rows
+     * @return Collection<int, array{fy: string, pending_at_start: int, received: int, resolved: int, pending_at_end: int}>
+     */
+    public static function annualTrendFrom(Collection $rows): Collection
+    {
+        return $rows->sortBy(fn (self $s) => $s->month->getTimestamp())->values()
             ->groupBy(fn (self $s) => static::financialYearOf($s->month))
             ->map(fn (Collection $rows, string $fy) => [
                 'fy' => $fy,

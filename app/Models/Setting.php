@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicContentCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Spatie\Activitylog\LogOptions;
@@ -18,8 +19,13 @@ class Setting extends Model
 
     protected static function booted(): void
     {
-        static::saved(fn () => Cache::forget(self::CACHE_KEY));
-        static::deleted(fn () => Cache::forget(self::CACHE_KEY));
+        // Settings feed CMS [[tokens]]: bumping the version re-renders cached CMS HTML on the next request.
+        $flush = function () {
+            Cache::forget(self::CACHE_KEY);
+            PublicContentCache::bumpSettingsVersion();
+        };
+        static::saved($flush);
+        static::deleted($flush);
     }
 
     /** @return array<string, string|null> */

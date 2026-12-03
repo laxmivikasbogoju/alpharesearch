@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\RiskCategory;
+use App\Support\PublicContentCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,6 +42,14 @@ class Plan extends Model
             'duration_days' => 'integer',
             'min_risk_category' => RiskCategory::class,
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // The public plan list is cached (PublicContentCache::activePlans()).
+        foreach (['saved', 'deleted', 'restored', 'forceDeleted'] as $event) {
+            static::$event(fn () => PublicContentCache::forgetPlans());
+        }
     }
 
     public function scopeActive(Builder $query): Builder
