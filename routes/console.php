@@ -32,3 +32,4 @@ Schedule::command('backup:monitor')->dailyAt('03:00');
 // Housekeeping
 Schedule::command('queue:prune-failed --hours=720')->dailyAt('03:30'); // keep failed jobs 30 days
 Schedule::command('auth:clear-resets')->dailyAt('03:40');
+Schedule::command('ra:prune-unverified-users')->dailyAt('03:50')->withoutOverlapping(); // frees emails of abandoned sign-ups

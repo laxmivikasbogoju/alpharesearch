@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -61,6 +62,7 @@ class User extends Authenticatable implements FilamentUser, HasName, MustVerifyE
             'kra_status' => KraStatus::class,
             'risk_category' => RiskCategory::class,
             'email_verified_at' => 'datetime',
+            'email_first_verified_at' => 'datetime',
             'mobile_verified_at' => 'datetime',
             'kra_checked_at' => 'datetime',
             'profile_completed_at' => 'datetime',
@@ -85,6 +87,33 @@ class User extends Authenticatable implements FilamentUser, HasName, MustVerifyE
             if ($user->isDirty('pan')) {
                 $user->pan_hash = $user->pan ? static::hashPan($user->pan) : null;
             }
+
+            if ($user->email_verified_at && ! $user->email_first_verified_at) {
+                $user->email_first_verified_at = $user->email_verified_at;
+            }
+        });
+    }
+
+    /**
+     * Client sign-ups whose email was never verified. Such an account has no onboarding, payments or
+     * subscriptions (all behind the `verified` middleware), so it does not hold its email address:
+     * registering again replaces it, and ra:prune-unverified-users deletes it after a few days.
+     */
+    public function scopeAbandonedSignups(Builder $query): Builder
+    {
+        return $query->clients()
+            ->whereNull('email_verified_at')
+            ->whereNull('email_first_verified_at')
+            ->whereDoesntHave('payments')
+            ->whereDoesntHave('subscriptions');
+    }
+
+    /** Deletes an abandoned sign-up and signs it out everywhere. */
+    public function deleteAbandonedSignup(): void
+    {
+        DB::transaction(function () {
+            DB::table('sessions')->where('user_id', $this->id)->delete();
+            $this->delete();
         });
     }
 

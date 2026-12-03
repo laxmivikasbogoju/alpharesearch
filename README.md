@@ -154,7 +154,7 @@ Notes:
 php artisan test
 ```
 
-The suite has 123 tests. They cover the required flows:
+The suite has 126 tests. They cover the required flows:
 - registration and login logging
 - lockout after 5 failures in 15 minutes
 - KYC gating before payment
@@ -193,18 +193,21 @@ They also cover security headers, the idle timeout, device logout, every schedul
 6. New users can register, become clients and are sent to onboarding
 7. Registration enforces password policy, mobile format and risk acknowledgement
 8. Unverified users are sent to email verification before onboarding
-9. Email verification screen can be rendered
-10. Email can be verified
-11. Email is not verified with an invalid hash
-12. Confirm-password screen can be rendered
-13. Password can be confirmed
-14. Password is not confirmed with an invalid password
-15. Reset-password link screen can be rendered
-16. Reset-password link can be requested
-17. Reset-password screen can be rendered
-18. Password can be reset with a valid token
-19. Password can be updated
-20. Correct current password must be provided to update the password
+9. An unverified sign-up does not block its email: registering again replaces it
+10. Verified accounts, accounts verified before an email change, and admins keep their email
+11. `ra:prune-unverified-users` deletes only old, never-verified client sign-ups
+12. Email verification screen can be rendered
+13. Email can be verified
+14. Email is not verified with an invalid hash
+15. Confirm-password screen can be rendered
+16. Password can be confirmed
+17. Password is not confirmed with an invalid password
+18. Reset-password link screen can be rendered
+19. Reset-password link can be requested
+20. Reset-password screen can be rendered
+21. Password can be reset with a valid token
+22. Password can be updated
+23. Correct current password must be provided to update the password
 
 **Login logging and lockout** (`tests/Feature/LoginLoggingTest.php`)
 
@@ -366,6 +369,7 @@ To run one group only, for example: `php artisan test tests/Feature/PaymentFlowT
 | `ra:complaint-stats` (previous month's public complaint figures) | 1st of month, 00:30 |
 | `backup:clean`, `backup:run`, `backup:monitor` | daily 01:30 / 02:00 / 03:00 |
 | `queue:prune-failed --hours=720`, `auth:clear-resets` | daily 03:30 / 03:40 |
+| `ra:prune-unverified-users` (deletes client sign-ups that never verified their email, after 7 days) | daily 03:50 |
 
 ### Useful commands
 

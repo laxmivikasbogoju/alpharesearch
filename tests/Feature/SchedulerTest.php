@@ -22,6 +22,7 @@ it('registers every scheduled job on the single cron entry', function () {
         ->toHaveKey('backup:run', '0 2 * * *')
         ->toHaveKey('backup:clean', '30 1 * * *')
         ->toHaveKey('queue:prune-failed --hours=720', '30 3 * * *')
+        ->toHaveKey('ra:prune-unverified-users', '50 3 * * *')
         ->and($events->keys()->first(fn ($c) => str_starts_with($c, 'queue:work --stop-when-empty')))->not->toBeNull();
 
     // Login logs must be kept for 5+ years: nothing prunes them.

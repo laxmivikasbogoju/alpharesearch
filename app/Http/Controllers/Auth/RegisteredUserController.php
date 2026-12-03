@@ -10,6 +10,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 
@@ -33,7 +34,12 @@ class RegisteredUserController extends Controller
 
         $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:150'],
-            'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:'.User::class],
+            // An unverified sign-up does not hold its email: registering again replaces it (see below).
+            'email' => ['required', 'string', 'email:rfc', 'max:255', function (string $attribute, mixed $value, \Closure $fail) {
+                if (User::where('email', $value)->whereNotIn('id', User::abandonedSignups()->select('id'))->exists()) {
+                    $fail('The email has already been taken.');
+                }
+            }],
             'mobile' => ['required', 'regex:/^(91)?[6-9]\d{9}$/'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'risk_ack' => ['accepted'],
@@ -42,12 +48,16 @@ class RegisteredUserController extends Controller
             'risk_ack.accepted' => 'Please confirm you understand that investments are subject to market risks.',
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'mobile' => substr($request->mobile, -10),
-            'password' => $request->password, // hashed by the model cast
-        ]);
+        $user = DB::transaction(function () use ($request) {
+            User::abandonedSignups()->where('email', $request->email)->first()?->deleteAbandonedSignup();
+
+            return User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'mobile' => substr($request->mobile, -10),
+                'password' => $request->password, // hashed by the model cast
+            ]);
+        });
 
         event(new Registered($user));
 
