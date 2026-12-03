@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 use LogicException;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
@@ -76,10 +77,15 @@ class Recommendation extends Model
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
-    /** Published recommendations visible to a user through their currently active subscriptions. */
-    public function scopeVisibleTo(Builder $query, User $user): Builder
+    /**
+     * Published recommendations visible to a user through their currently active subscriptions.
+     * Pass the user's active subscriptions (with `plan`) if already loaded, to skip reloading them.
+     *
+     * @param  Collection<int, Subscription>|null  $activeSubscriptions
+     */
+    public function scopeVisibleTo(Builder $query, User $user, ?Collection $activeSubscriptions = null): Builder
     {
-        $subs = $user->activeSubscriptions()->with('plan:id,segment')->get();
+        $subs = $activeSubscriptions ?? $user->activeSubscriptions()->with('plan:id,segment')->get();
 
         if ($subs->isEmpty()) {
             return $query->whereRaw('1 = 0');

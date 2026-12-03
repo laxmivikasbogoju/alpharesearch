@@ -226,6 +226,7 @@ class OnboardingController extends Controller
                 ]);
             }
         });
+        $this->onboarding->forget($user);
 
         return $this->continue($request, 'consents');
     }

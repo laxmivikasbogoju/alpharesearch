@@ -31,7 +31,8 @@ class DashboardController extends Controller
 
         $recommendations = null;
         if ($summary->hasAccess()) {
-            $recommendations = Recommendation::visibleTo($user)
+            // Reuse the active subscriptions (with plan) the summary already loaded.
+            $recommendations = Recommendation::visibleTo($user, $summary->active)
                 ->with(['plan', 'files', 'updates' => fn ($q) => $q->with('files')])
                 ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
                 ->when($filters['segment'] ?? null, fn ($q, $v) => $q->where('segment', $v))
