@@ -215,3 +215,21 @@ it('regenerates a missing invoice PDF on download', function () {
 it('sends logged-in clients from a plan card straight to checkout', function () {
     $this->actingAs(readyClient())->get(route('subscribe', $this->plan))->assertRedirect(route('checkout.show', $this->plan));
 });
+
+it('renders the invoice PDF and sends the verified email from the queue, not in the admin request', function () {
+    $client = readyClient();
+    submitPayment($this->actingAs($client), $this->plan);
+    $payment = Payment::sole();
+
+    \Illuminate\Support\Facades\Queue::fake();
+    app(PaymentVerificationService::class)->verify($payment, $this->admin);
+
+    expect($payment->fresh()->invoice_path)->toBeNull(); // no dompdf work during the click
+    \Illuminate\Support\Facades\Queue::assertPushed(\App\Jobs\GenerateInvoiceAndNotify::class, fn ($job) => $job->paymentId === $payment->id);
+    Mail::assertNotQueued(PaymentVerifiedMail::class);
+
+    // The job stores the PDF, then queues the email with it attached.
+    app()->call([new \App\Jobs\GenerateInvoiceAndNotify($payment->id), 'handle']);
+    Storage::disk('local')->assertExists($payment->fresh()->invoice_path);
+    Mail::assertQueued(PaymentVerifiedMail::class, fn ($m) => $m->hasTo($client->email));
+});
