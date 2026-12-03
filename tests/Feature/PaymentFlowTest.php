@@ -36,9 +36,15 @@ function submitPayment($test, Plan $plan, array $overrides = [])
         'reference_id' => 'cef 1234 5678',
         'paid_on' => now()->toDateString(),
         'amount_paid' => $plan->total_fee,
+        'screenshot' => UploadedFile::fake()->create('receipt.pdf', 100, 'application/pdf'),
         'declaration' => '1',
     ]);
 }
+
+it('requires a payment receipt upload', function () {
+    submitPayment($this->actingAs(readyClient()), $this->plan, ['screenshot' => null])->assertSessionHasErrors('screenshot');
+    expect(Payment::count())->toBe(0);
+});
 
 it('shows the invoice summary and CeFCoM instructions on checkout', function () {
     $this->actingAs(readyClient())->get(route('checkout.show', $this->plan))

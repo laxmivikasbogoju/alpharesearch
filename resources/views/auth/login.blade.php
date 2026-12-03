@@ -1,7 +1,7 @@
 <x-guest-layout>
-    <x-slot name="title">Client Login</x-slot>
+    <x-slot name="title">Login</x-slot>
 
-    <h1 class="font-display text-2xl font-semibold text-ink-900">Client Login</h1>
+    <h1 class="font-display text-2xl font-semibold text-ink-900">Login</h1>
     <p class="mt-1 text-sm text-ink-500">Access your research dashboard, payments and KYC.</p>
 
     <x-auth-session-status class="mt-5" :status="session('status')" />
@@ -10,19 +10,19 @@
         @csrf
 
         <div>
-            <x-input-label for="email" :value="__('Email')" />
+            <x-input-label for="email" required :value="__('Email')" />
             <x-text-input id="email" class="mt-1 block w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <div>
             <div class="flex items-center justify-between">
-                <x-input-label for="password" :value="__('Password')" />
+                <x-input-label for="password" required :value="__('Password')" />
                 @if (Route::has('password.request'))
                     <a class="text-sm font-medium text-accent-700 hover:underline" href="{{ route('password.request') }}">Forgot password?</a>
                 @endif
             </div>
-            <x-text-input id="password" class="mt-1 block w-full" type="password" name="password" required autocomplete="current-password" />
+            <x-password-input id="password" name="password" required autocomplete="current-password" />
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 

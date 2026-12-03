@@ -58,6 +58,8 @@
                placeholder:text-ink-300 focus:border-accent-600 focus:ring-accent-600;
     }
     .field-error { @apply mt-1 text-sm text-red-700; }
+    /* Required-field marker: <span class="req" aria-hidden="true">*</span> (the input carries `required`) */
+    .req { @apply ml-0.5 font-semibold text-red-700; }
 
     .table-compact { @apply w-full text-left text-sm; }
     .table-compact th { @apply whitespace-nowrap border-b border-sand-300 bg-sand px-3 py-2 font-semibold text-ink-800; }

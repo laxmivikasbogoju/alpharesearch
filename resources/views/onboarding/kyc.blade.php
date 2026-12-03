@@ -25,8 +25,9 @@
     @unless ($user->isKycVerified())
         <form method="POST" action="{{ route('onboarding.kyc.save') }}" class="space-y-5">
             @csrf
+            <p class="text-sm text-ink-500">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
             <div>
-                <label for="pan" class="field-label">PAN (Permanent Account Number)</label>
+                <label for="pan" class="field-label">PAN (Permanent Account Number)<span class="req" aria-hidden="true">*</span></label>
                 <input id="pan" name="pan" type="text" class="field-input font-mono uppercase tracking-widest" maxlength="10" required autocomplete="off" spellcheck="false"
                        value="{{ old('pan') }}" placeholder="ABCDE1234F" aria-describedby="pan-help">
                 <p id="pan-help" class="mt-1 text-xs text-ink-500">Stored encrypted and shown masked (e.g. ABCDE****F).</p>
@@ -34,8 +35,8 @@
             </div>
 
             <label class="flex items-start gap-2 text-sm text-ink-700">
-                <input type="checkbox" name="name_matches_pan" value="1" class="mt-0.5 rounded border-sand-300 text-accent-700 focus:ring-accent-600" @checked(old('name_matches_pan'))>
-                <span>I confirm that my name <strong>{{ $user->name }}</strong> matches my PAN, and I authorise {{ ra_setting('brand') }} to fetch my KYC record from a KRA.</span>
+                <input type="checkbox" name="name_matches_pan" value="1" required class="mt-0.5 rounded border-sand-300 text-accent-700 focus:ring-accent-600" @checked(old('name_matches_pan'))>
+                <span>I confirm that my name <strong>{{ $user->name }}</strong> matches my PAN, and I authorise {{ ra_setting('brand') }} to fetch my KYC record from a KRA.<span class="req" aria-hidden="true">*</span></span>
             </label>
             @error('name_matches_pan')<p class="field-error">{{ $message }}</p>@enderror
 

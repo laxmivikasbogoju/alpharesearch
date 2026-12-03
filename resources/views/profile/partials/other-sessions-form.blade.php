@@ -25,8 +25,8 @@
         @method('delete')
 
         <div>
-            <x-input-label for="other_sessions_password" value="Confirm your password" />
-            <x-text-input id="other_sessions_password" name="password" type="password" class="mt-1 block w-full" autocomplete="current-password" required />
+            <x-input-label for="other_sessions_password" required value="Confirm your password" />
+            <x-password-input id="other_sessions_password" name="password" autocomplete="current-password" required />
             <x-input-error :messages="$errors->otherSessions->get('password')" class="mt-2" />
         </div>
 

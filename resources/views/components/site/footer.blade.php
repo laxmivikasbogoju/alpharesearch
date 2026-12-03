@@ -76,7 +76,7 @@
             <p>Registration granted by SEBI, enlistment as RA with Exchange and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors.</p>
             <p>{{ $reg['fno_study_line'] }} The securities quoted, if any, are for illustration only and are not recommendatory.</p>
             <p class="flex flex-col gap-1 pt-2 sm:flex-row sm:justify-between">
-                <span>© {{ now()->year }} {{ ra_setting('name') }}. All rights reserved.</span>
+                <span>© {{ now()->year }} {{ ra_setting('brand') }}. All rights reserved.</span>
                 <span>v{{ config('ra.version') }}</span>
             </p>
         </div>

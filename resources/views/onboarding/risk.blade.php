@@ -9,9 +9,10 @@
 
     <form method="POST" action="{{ route('onboarding.risk.save') }}" class="space-y-7">
         @csrf
+        <p class="text-sm text-ink-500">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
         @foreach ($questions as $key => $q)
             <fieldset @error("answers.$key") aria-invalid="true" @enderror>
-                <legend class="font-semibold text-ink-900">{{ $loop->iteration }}. {{ $q['label'] }}</legend>
+                <legend class="font-semibold text-ink-900">{{ $loop->iteration }}. {{ $q['label'] }}<span class="req" aria-hidden="true">*</span></legend>
                 <div class="mt-3 grid gap-2 sm:grid-cols-2">
                     @foreach ($q['options'] as $value => [$label])
                         <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-sand-300 bg-white px-3 py-2.5 text-sm text-ink-700 has-[:checked]:border-accent-600 has-[:checked]:bg-accent-50">
@@ -27,8 +28,8 @@
         @endforeach
 
         <label class="flex items-start gap-2 border-t border-sand-200 pt-5 text-sm text-ink-700">
-            <input type="checkbox" name="declaration" value="1" class="mt-0.5 rounded border-sand-300 text-accent-700 focus:ring-accent-600">
-            <span>I declare that the above information is true and complete, and I will inform {{ ra_setting('brand') }} if my financial situation changes.</span>
+            <input type="checkbox" name="declaration" value="1" required class="mt-0.5 rounded border-sand-300 text-accent-700 focus:ring-accent-600">
+            <span>I declare that the above information is true and complete, and I will inform {{ ra_setting('brand') }} if my financial situation changes.<span class="req" aria-hidden="true">*</span></span>
         </label>
         @error('declaration')<p class="field-error">{{ $message }}</p>@enderror
 

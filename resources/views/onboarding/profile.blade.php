@@ -5,8 +5,9 @@
 
     <form method="POST" action="{{ route('onboarding.profile.save') }}" class="space-y-5">
         @csrf
+        <p class="text-sm text-ink-500">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
         <div>
-            <label for="name" class="field-label">Full name (as per PAN)</label>
+            <label for="name" class="field-label">Full name (as per PAN)<span class="req" aria-hidden="true">*</span></label>
             <input id="name" name="name" type="text" class="field-input" value="{{ old('name', $user->name) }}" required maxlength="150" autocomplete="name" @readonly($locked)>
             @if ($locked)<p class="mt-1 text-xs text-ink-500">Locked after KYC verification.</p>@endif
             @error('name')<p class="field-error">{{ $message }}</p>@enderror
@@ -14,7 +15,7 @@
 
         <div class="grid gap-5 sm:grid-cols-2">
             <div>
-                <label for="mobile" class="field-label">Mobile number</label>
+                <label for="mobile" class="field-label">Mobile number<span class="req" aria-hidden="true">*</span></label>
                 <input id="mobile" name="mobile" type="tel" inputmode="numeric" class="field-input" value="{{ old('mobile', $user->mobile) }}" required maxlength="15" autocomplete="tel">
                 @if ($otpEnabled && $user->mobile_verified_at)
                     <p class="mt-1 flex items-center gap-1 text-xs text-accent-700"><x-site.icon name="check-circle" class="h-4 w-4" /> Verified</p>
@@ -22,14 +23,14 @@
                 @error('mobile')<p class="field-error">{{ $message }}</p>@enderror
             </div>
             <div>
-                <label for="dob" class="field-label">Date of birth</label>
+                <label for="dob" class="field-label">Date of birth<span class="req" aria-hidden="true">*</span></label>
                 <input id="dob" name="dob" type="date" class="field-input" value="{{ old('dob', $user->dob) }}" required max="{{ now()->subYears(18)->toDateString() }}" autocomplete="bday">
                 @error('dob')<p class="field-error">{{ $message }}</p>@enderror
             </div>
         </div>
 
         <div>
-            <label for="address" class="field-label">Residential address</label>
+            <label for="address" class="field-label">Residential address<span class="req" aria-hidden="true">*</span></label>
             <textarea id="address" name="address" rows="3" class="field-input" required maxlength="500" autocomplete="street-address">{{ old('address', $user->address) }}</textarea>
             @error('address')<p class="field-error">{{ $message }}</p>@enderror
         </div>

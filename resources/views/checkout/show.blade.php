@@ -59,25 +59,26 @@
 
                     <form method="POST" action="{{ route('checkout.store', $plan) }}" enctype="multipart/form-data" class="mt-5 space-y-5">
                         @csrf
+                        <p class="text-sm text-ink-500">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
                         <div class="grid gap-5 sm:grid-cols-2">
                             <div class="sm:col-span-2">
-                                <label for="reference_id" class="field-label">CeFCoM transaction / reference ID</label>
+                                <label for="reference_id" class="field-label">CeFCoM transaction / reference ID<span class="req" aria-hidden="true">*</span></label>
                                 <input id="reference_id" name="reference_id" type="text" class="field-input font-mono uppercase" value="{{ old('reference_id') }}" required maxlength="64" autocomplete="off" spellcheck="false">
                                 @error('reference_id')<p class="field-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="paid_on" class="field-label">Payment date</label>
+                                <label for="paid_on" class="field-label">Payment date<span class="req" aria-hidden="true">*</span></label>
                                 <input id="paid_on" name="paid_on" type="date" class="field-input" value="{{ old('paid_on', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required>
                                 @error('paid_on')<p class="field-error">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="amount_paid" class="field-label">Amount paid (₹)</label>
+                                <label for="amount_paid" class="field-label">Amount paid (₹)<span class="req" aria-hidden="true">*</span></label>
                                 <input id="amount_paid" name="amount_paid" type="number" step="0.01" min="0" class="field-input tabular-nums" value="{{ old('amount_paid', number_format($quote['total'], 2, '.', '')) }}" required>
                                 @error('amount_paid')<p class="field-error">{{ $message }}</p>@enderror
                             </div>
                             <div class="sm:col-span-2">
-                                <label for="screenshot" class="field-label">Receipt / screenshot <span class="font-normal text-ink-400">(optional · JPG, PNG or PDF, max 2 MB)</span></label>
-                                <input id="screenshot" name="screenshot" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                                <label for="screenshot" class="field-label">Payment receipt / screenshot<span class="req" aria-hidden="true">*</span> <span class="font-normal text-ink-400">(JPG, PNG or PDF, max 2 MB)</span></label>
+                                <input id="screenshot" name="screenshot" type="file" required accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                                        class="mt-1 block w-full text-sm text-ink-700 file:mr-3 file:rounded-full file:border-0 file:bg-ink-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-ink-800">
                                 @error('screenshot')<p class="field-error">{{ $message }}</p>@enderror
                             </div>
@@ -89,15 +90,15 @@
 
                         @unless ($suitable)
                             <label class="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-                                <input type="checkbox" name="suitability_ack" value="1" class="mt-0.5 rounded border-amber-400 text-accent-700 focus:ring-accent-600" @checked(old('suitability_ack'))>
-                                <span>I understand that this plan is not aligned with my assessed risk profile ({{ $user->risk_category?->getLabel() }}), and I choose to subscribe at my own discretion and risk.</span>
+                                <input type="checkbox" name="suitability_ack" value="1" required class="mt-0.5 rounded border-amber-400 text-accent-700 focus:ring-accent-600" @checked(old('suitability_ack'))>
+                                <span>I understand that this plan is not aligned with my assessed risk profile ({{ $user->risk_category?->getLabel() }}), and I choose to subscribe at my own discretion and risk.<span class="req" aria-hidden="true">*</span></span>
                             </label>
                             @error('suitability_ack')<p class="field-error">{{ $message }}</p>@enderror
                         @endunless
 
                         <label class="flex items-start gap-2 text-sm text-ink-700">
-                            <input type="checkbox" name="declaration" value="1" class="mt-0.5 rounded border-sand-300 text-accent-700 focus:ring-accent-600" @checked(old('declaration'))>
-                            <span>I confirm I paid this fee from a bank account in my own name through {{ $gateway->label() }}, and the details above are correct. I have read the <a href="{{ route('pages.mitc') }}" target="_blank" class="text-accent-700 underline">MITC</a> and <a href="{{ route('pages.refund-policy') }}" target="_blank" class="text-accent-700 underline">Refund Policy</a>.</span>
+                            <input type="checkbox" name="declaration" value="1" required class="mt-0.5 rounded border-sand-300 text-accent-700 focus:ring-accent-600" @checked(old('declaration'))>
+                            <span>I confirm I paid this fee from a bank account in my own name through {{ $gateway->label() }}, and the details above are correct. I have read the <a href="{{ route('pages.mitc') }}" target="_blank" class="text-accent-700 underline">MITC</a> and <a href="{{ route('pages.refund-policy') }}" target="_blank" class="text-accent-700 underline">Refund Policy</a>.<span class="req" aria-hidden="true">*</span></span>
                         </label>
                         @error('declaration')<p class="field-error">{{ $message }}</p>@enderror
 

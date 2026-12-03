@@ -63,6 +63,7 @@ class CheckoutController extends Controller
             'reference_id.unique' => 'This reference ID has already been submitted. Contact us if you think this is a mistake.',
             'paid_on.after_or_equal' => 'Payments older than 60 days cannot be submitted online; please contact us.',
             'declaration.accepted' => 'Please confirm the declaration.',
+            'screenshot.required' => 'Please upload your CeFCoM payment receipt or screenshot (JPG, PNG or PDF).',
             'suitability_ack.accepted' => 'Please acknowledge the suitability warning to continue.',
         ]);
 

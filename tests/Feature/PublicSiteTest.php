@@ -25,7 +25,7 @@ it('renders the landing page with all sections and registration numbers', functi
         ->assertSee('SEBI Registered Research Analyst')
         ->assertSee('INH000123456')
         ->assertSee('9876')
-        ->assertSee('Client Login')
+        ->assertSee('Login')
         ->assertSee('Investor Disclaimer')
         ->assertSee('I Acknowledge &amp; Proceed', false)
         ->assertSee('id="about"', false)

@@ -72,6 +72,33 @@ class Recommendation extends Model
         return $this->published_at !== null;
     }
 
+    /** Instrument type derived from segment + symbol: Stock / Futures / Option / Commodity / Currency. */
+    public function instrumentType(): ?string
+    {
+        $symbol = strtoupper(trim((string) $this->instrument));
+
+        return match ($this->segment) {
+            'equity_cash' => 'Stock',
+            'fno' => preg_match('/\b(CE|PE|CALL|PUT)$/', $symbol) ? 'Option' : 'Futures',
+            'commodity' => 'Commodity',
+            'currency' => 'Currency',
+            default => null,
+        };
+    }
+
+    /** Short client-facing name, e.g. "RELIANCE (Stock)", "RELIANCE FUT", "NIFTY 24500 CE". */
+    public function instrumentLabel(): string
+    {
+        $symbol = strtoupper(trim((string) $this->instrument));
+
+        return match ($this->instrumentType()) {
+            'Futures' => str_contains($symbol, 'FUT') ? $symbol : $symbol.' FUT',
+            'Option' => $symbol,
+            null => $symbol,
+            default => $symbol.' ('.$this->instrumentType().')',
+        };
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->whereNotNull('published_at')->where('published_at', '<=', now());

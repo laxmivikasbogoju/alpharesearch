@@ -1,11 +1,18 @@
 <x-mail::message>
-# New research published
+# New recommendation in your dashboard
 
 Hello {{ $client->name }},
 
-A new recommendation on **{{ $rec->instrument }}** ({{ $rec->exchange }}) was published at {{ $rec->published_at->format('d M Y, h:i A') }} IST for your subscription.
+There is a new recommendation in your dashboard for **{{ $rec->instrumentLabel() }}**.
 
-Log in to view the entry range, targets, stop-loss, rationale and research report.
+<x-mail::panel>
+**Instrument:** {{ strtoupper($rec->instrument) }}<br>
+**Type:** {{ $rec->instrumentType() ?? \App\Models\Plan::SEGMENTS[$rec->segment] ?? $rec->segment }}<br>
+**Exchange:** {{ $rec->exchange }}<br>
+**Published:** {{ $rec->published_at->timezone(config('app.timezone'))->format('d M Y, h:i A') }} IST
+</x-mail::panel>
+
+Log in to your dashboard to view the entry range, targets, stop-loss, rationale and research report.
 
 <x-mail::button :url="$url">
 View in my dashboard

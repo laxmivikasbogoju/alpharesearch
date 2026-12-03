@@ -33,7 +33,7 @@
 
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="{{ route('login') }}" class="btn-primary px-6 py-3">
-                    <x-site.icon name="login" class="h-4 w-4" /> Client Login
+                    <x-site.icon name="login" class="h-4 w-4" /> Login
                 </a>
                 <a href="#plans" class="btn-outline px-6 py-3">View Plans</a>
                 @if (ra_setting('whatsapp'))

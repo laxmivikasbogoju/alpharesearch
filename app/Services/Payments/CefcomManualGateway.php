@@ -57,7 +57,7 @@ class CefcomManualGateway implements PaymentGateway
                     $fail('The amount paid must match the invoice total of '.inr($total).'. If you paid a different amount, please contact us before submitting.');
                 }
             }],
-            'screenshot' => ['nullable', 'file', 'max:2048', 'mimes:jpg,jpeg,png,pdf', 'mimetypes:image/jpeg,image/png,application/pdf'],
+            'screenshot' => ['required', 'file', 'max:2048', 'mimes:jpg,jpeg,png,pdf', 'mimetypes:image/jpeg,image/png,application/pdf'],
             'client_remarks' => ['nullable', 'string', 'max:500'],
         ];
     }

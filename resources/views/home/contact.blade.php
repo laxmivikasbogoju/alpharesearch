@@ -24,6 +24,7 @@
         <div class="lg:col-span-7">
             <form method="POST" action="{{ route('leads.store') }}" class="card p-6 sm:p-8" novalidate aria-labelledby="callback-title">
                 @csrf
+                <p class="text-sm text-ink-500">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
                 <h3 id="callback-title" class="font-display text-xl font-semibold text-ink-900">Request a callback</h3>
 
                 @if (session('lead_status'))
@@ -37,12 +38,12 @@
 
                 <div class="mt-6 grid gap-5 sm:grid-cols-2">
                     <div>
-                        <label for="lead-name" class="field-label">Full name <span class="text-red-700" aria-hidden="true">*</span></label>
+                        <label for="lead-name" class="field-label">Full name<span class="req" aria-hidden="true">*</span></label>
                         <input id="lead-name" name="name" type="text" autocomplete="name" required maxlength="100" value="{{ old('name') }}" class="field-input" @error('name') aria-invalid="true" aria-describedby="lead-name-error" @enderror>
                         @error('name')<p id="lead-name-error" class="field-error">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label for="lead-phone" class="field-label">Mobile number <span class="text-red-700" aria-hidden="true">*</span></label>
+                        <label for="lead-phone" class="field-label">Mobile number<span class="req" aria-hidden="true">*</span></label>
                         <input id="lead-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="15" value="{{ old('phone') }}" placeholder="10-digit mobile" class="field-input" @error('phone') aria-invalid="true" aria-describedby="lead-phone-error" @enderror>
                         @error('phone')<p id="lead-phone-error" class="field-error">{{ $message }}</p>@enderror
                     </div>
@@ -76,7 +77,7 @@
                     <div class="sm:col-span-2">
                         <label class="flex items-start gap-3 text-sm text-ink-700">
                             <input type="checkbox" name="consent" value="1" @checked(old('consent')) class="mt-0.5 h-4 w-4 rounded border-sand-300 text-accent-700 focus:ring-accent-600" @error('consent') aria-invalid="true" @enderror>
-                            <span>I agree that {{ ra_setting('brand') }} may contact me by phone, SMS, WhatsApp or email about its research services. I understand that no assured returns are offered. See the <a href="{{ route('pages.privacy') }}" class="text-accent-700 underline">Privacy Policy</a>.</span>
+                            <span>I agree that {{ ra_setting('brand') }} may contact me by phone, SMS, WhatsApp or email about its research services. I understand that no assured returns are offered. See the <a href="{{ route('pages.privacy') }}" class="text-accent-700 underline">Privacy Policy</a>.<span class="req" aria-hidden="true">*</span></span>
                         </label>
                         @error('consent')<p class="field-error">{{ $message }}</p>@enderror
                     </div>

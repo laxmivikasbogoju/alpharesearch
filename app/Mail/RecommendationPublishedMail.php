@@ -19,7 +19,7 @@ class RecommendationPublishedMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'New research published: '.$this->recommendation->instrument);
+        return new Envelope(subject: 'New recommendation in your dashboard: '.$this->recommendation->instrumentLabel());
     }
 
     public function content(): Content

@@ -40,7 +40,7 @@
     "src": "node_modules/@fontsource-variable/inter/files/inter-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DBCR0b65.css",
+    "file": "assets/app-CmOaOhze.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -49,9 +49,12 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BobNtEFj.js",
+    "file": "assets/app-DyMHHBZf.js",
     "name": "app",
     "src": "resources/js/app.js",
-    "isEntry": true
+    "isEntry": true,
+    "css": [
+      "assets/app-BNWJ7Zcm.css"
+    ]
   }
 }
