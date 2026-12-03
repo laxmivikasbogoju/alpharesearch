@@ -5,8 +5,10 @@ namespace App\Support;
 use App\Models\CmsPage;
 use App\Models\ComplaintStat;
 use App\Models\Plan;
+use Closure;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -105,25 +107,42 @@ final class PublicContentCache
 
     public static function forgetCmsPage(CmsPage $page): void
     {
-        Cache::forget('ra.cms.html.'.$page->getKey());
-        Cache::forget(self::DISCLOSURE_PAGES);
-        Cache::forget(self::DOCUMENT_VERSIONS);
+        $id = $page->getKey();
+        self::invalidate(function () use ($id) {
+            Cache::forget('ra.cms.html.'.$id);
+            Cache::forget(self::DISCLOSURE_PAGES);
+            Cache::forget(self::DOCUMENT_VERSIONS);
+        });
     }
 
     public static function forgetPlans(): void
     {
-        Cache::forget(self::ACTIVE_PLANS);
+        self::invalidate(fn () => Cache::forget(self::ACTIVE_PLANS));
     }
 
     public static function forgetComplaintStats(): void
     {
-        Cache::forget(self::COMPLAINT_STATS);
+        self::invalidate(fn () => Cache::forget(self::COMPLAINT_STATS));
     }
 
     /** Settings feed [[token]] values: a new version makes every cached page re-render. */
     public static function bumpSettingsVersion(): void
     {
-        Cache::forever(self::SETTINGS_VERSION, (string) Str::uuid());
+        self::invalidate(fn () => Cache::forever(self::SETTINGS_VERSION, (string) Str::uuid()));
+    }
+
+    /**
+     * Run an invalidation now and, inside a DB transaction (Filament saves use one), again after commit.
+     * Otherwise a request that reads between the model event and the commit could re-cache the old rows,
+     * and with no TTL they would stay stale.
+     */
+    public static function invalidate(Closure $forget): void
+    {
+        $forget();
+
+        if (DB::transactionLevel() > 0) {
+            DB::afterCommit($forget);
+        }
     }
 
     /** RA config can change on deploy (.env + config:cache) while the file cache survives. A few KB: cheap to hash. */

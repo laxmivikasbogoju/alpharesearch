@@ -21,7 +21,7 @@ class Setting extends Model
     {
         // Settings feed CMS [[tokens]]: bumping the version re-renders cached CMS HTML on the next request.
         $flush = function () {
-            Cache::forget(self::CACHE_KEY);
+            PublicContentCache::invalidate(fn () => Cache::forget(self::CACHE_KEY));
             PublicContentCache::bumpSettingsVersion();
         };
         static::saved($flush);
