@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $middleware->prepend(\App\Http\Middleware\ForceHttps::class);
+        // Dev-only query/time profiler (no-op unless APP_DEBUG=true). Outermost so it sees every query.
+        $middleware->prepend(\App\Http\Middleware\ProfileRequest::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
         // Invalidate other sessions when the password changes or "log out other devices" is used.
