@@ -24,20 +24,25 @@ It is built for **Hostinger shared hosting**: no Redis, no supervisor, no Node o
 
 Requirements: PHP 8.3 with `intl`, `gd`, `zip`, `bcmath`, `sodium`, `pdo_sqlite`/`pdo_mysql`, `fileinfo`, `mbstring`; Composer 2; Node 20+.
 
+After every fresh `git clone`, run **one** command from the project folder:
+
 ```bash
-composer install
-npm install
-cp .env.example .env            # then edit: see "Local .env" below
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --seed
-npm run build                    # or `npm run dev` while editing views/CSS
-php artisan serve
+composer run setup    # vendor/ + node_modules, local .env, APP_KEY, SQLite DB, tables, demo data, assets
+composer run dev      # site + queue worker (sends emails) + logs + Vite
 ```
+
+`vendor/` and `node_modules/` are not in git (they are rebuilt from `composer.lock` / `package-lock.json`),
+so a fresh clone fails with *"Failed opening required vendor/autoload.php"* until `composer run setup`
+(or at least `composer install`) has run. `setup` is safe to re-run: it keeps an existing `.env` and `APP_KEY`
+and only seeds on the run that creates `.env`.
+
+**Faster admin panel locally:** enable OPcache in your `php.ini` (`zend_extension=opcache`, `opcache.enable=1`,
+`opcache.validate_timestamps=1`, `opcache.revalidate_freq=0`). Without it every Filament page recompiles
+thousands of PHP files (≈3–4 s per page instead of ≈0.1 s).
 
 ### Local `.env`
 
-`.env.example` holds the **production** defaults. For local work, change these values:
+`.env.example` holds the **production** defaults. `composer run setup` creates `.env` from it with these local values:
 
 ```dotenv
 APP_ENV=local
