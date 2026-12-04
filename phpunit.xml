@@ -19,6 +19,9 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Pin values the tests depend on, so they don't follow whatever .env is present (CI copies .env.example). -->
+        <env name="APP_URL" value="http://localhost"/>
+        <env name="LOG_LEVEL" value="debug"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
