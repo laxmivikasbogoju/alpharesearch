@@ -35,10 +35,27 @@ class CmsRenderer
                 return $m[0];
             }
             $value = ra_setting($m[1]);
+            if (! is_scalar($value)) {
+                return $m[0];
+            }
+            if ($m[1] === 'name') {
+                $value = self::withNamePrefix((string) $value);
+            }
 
-            return is_scalar($value) ? e((string) $value) : $m[0];
+            return e((string) $value);
         }, $html);
 
         return HtmlSanitizer::clean($html);
+    }
+
+    /** "Mr. Name", unless the configured name already starts with a title. */
+    private static function withNamePrefix(string $name): string
+    {
+        $prefix = trim((string) config('ra.name_prefix', ''));
+        if ($prefix === '' || preg_match('/^(mr|mrs|ms|miss|dr|shri|smt)\.?\s/i', $name)) {
+            return $name;
+        }
+
+        return $prefix.' '.$name;
     }
 }

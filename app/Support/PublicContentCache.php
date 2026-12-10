@@ -32,7 +32,7 @@ final class PublicContentCache
     public const SETTINGS_VERSION = 'ra.settings.version';
 
     /** Bump when CmsRenderer/HtmlSanitizer output changes in code, so cached HTML is re-rendered after deploy. */
-    private const RENDER_VERSION = 1;
+    private const RENDER_VERSION = 2;
 
     /** Columns the disclosure accordion needs (body is needed to render; the rest of the row is not). */
     private const DISCLOSURE_COLUMNS = ['id', 'slug', 'title', 'summary', 'body', 'version', 'sort_order', 'updated_at'];

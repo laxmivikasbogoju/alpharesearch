@@ -18,6 +18,8 @@
 return [
 
     'name' => env('RA_NAME', 'Demo Research Analyst'),
+    /** Title shown before the RA's name in CMS documents ([[name]]); empty for none. */
+    'name_prefix' => env('RA_NAME_PREFIX', 'Mr.'),
     'brand' => env('RA_BRAND', 'AlphaResearch'),
     'sebi_reg_no' => env('RA_SEBI_REG_NO', 'INH000000000'),
     'bse_enlistment_no' => env('RA_BSE_ENLISTMENT_NO', '0000'),
