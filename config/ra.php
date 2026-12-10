@@ -55,9 +55,9 @@ return [
 
     // "About the Analyst" section.
     'analyst' => [
-        'qualifications' => env('RA_ANALYST_QUALIFICATIONS') ?: '[Qualifications, e.g. NISM Series XV certified · MBA (Finance)]',
-        'experience' => env('RA_ANALYST_EXPERIENCE') ?: '[Years of market experience]',
-        'bio' => env('RA_ANALYST_BIO') ?: 'A SEBI-registered Research Analyst focused on process-driven, documented research. Every recommendation carries a written rationale, a defined risk level and a published follow-up until it is closed.',
+        'qualifications' => env('RA_ANALYST_QUALIFICATIONS') ?: 'B.Tech (Information Technology) · CMT Level I (CMT Association) · NISM Series XV – Research Analyst',
+        'experience' => env('RA_ANALYST_EXPERIENCE') ?: '6+ years in financial markets',
+        'bio' => env('RA_ANALYST_BIO') ?: 'Mr. Banavatu Sai Dinesh holds a Bachelor of Technology in Information Technology, has successfully passed Level I of the Chartered Market Technician (CMT) Program conducted by the CMT Association, has cleared NISM Series XV – Research Analyst, and has over six years of experience in financial markets.',
         'photo_url' => env('RA_ANALYST_PHOTO_URL', ''), // blank = placeholder illustration
     ],
 
