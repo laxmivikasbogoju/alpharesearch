@@ -29,8 +29,7 @@ class CmsPageController extends Controller
     public function complaints(): View
     {
         return view('pages.complaints', [
-            'complaintStats' => PublicContentCache::latestComplaintStats(24),
-            'complaintTrend' => PublicContentCache::complaintTrend(),
+            'complaintStats' => PublicContentCache::complaintStats(),
         ]);
     }
 }

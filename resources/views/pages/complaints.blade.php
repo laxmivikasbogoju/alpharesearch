@@ -11,14 +11,8 @@
         <h1 class="mt-8 font-display text-4xl font-semibold tracking-tight text-ink-900">Complaints Status</h1>
         <p class="mt-3 max-w-2xl text-ink-600">Disclosure of complaints received from investors, as published by {{ ra_setting('name') }} (SEBI Reg. No. {{ ra_setting('sebi_reg_no') }}).</p>
 
-        <section class="mt-10" aria-labelledby="monthly-title">
-            <h2 id="monthly-title" class="font-display text-2xl font-semibold text-ink-900">Monthly status</h2>
-            <div class="mt-4"><x-site.complaints-monthly :stats="$complaintStats" /></div>
-        </section>
-
-        <section class="mt-12" aria-labelledby="annual-title">
-            <h2 id="annual-title" class="font-display text-2xl font-semibold text-ink-900">Annual trend</h2>
-            <div class="mt-4"><x-site.complaints-annual :trend="$complaintTrend" /></div>
-        </section>
+        <div class="mt-10">
+            <x-site.complaints-status :stats="$complaintStats" />
+        </div>
     </div>
 </x-site.layout>

@@ -35,8 +35,10 @@ it('renders the landing page with all sections and registration numbers', functi
         ->assertSee('id="contact"', false)
         ->assertSee('scores.sebi.gov.in')
         ->assertSee('smartodr.in')
-        ->assertSee('Monthly Complaints Status')
-        ->assertSee('Annual Complaints Trend')
+        ->assertSee('Complaints Status')
+        ->assertSee("Number of Client's Complaints", false)
+        ->assertSee('Trend of Monthly Disposal of Complaints')
+        ->assertSee('Trend of Annual Disposal of Complaints')
         ->assertSee('Registration granted by SEBI');
 
     foreach (Plan::all() as $plan) {

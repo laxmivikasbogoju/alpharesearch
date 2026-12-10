@@ -57,18 +57,6 @@ final class PublicContentCache
         return Cache::rememberForever(self::COMPLAINT_STATS, fn () => ComplaintStat::orderBy('month')->get());
     }
 
-    /** @return Collection<int, ComplaintStat> the latest $months rows, newest first */
-    public static function latestComplaintStats(int $months): Collection
-    {
-        return self::complaintStats()->reverse()->take($months)->values();
-    }
-
-    /** @return Collection<int, array{fy: string, pending_at_start: int, received: int, resolved: int, pending_at_end: int}> */
-    public static function complaintTrend(): Collection
-    {
-        return ComplaintStat::annualTrendFrom(self::complaintStats());
-    }
-
     /**
      * Rendered (token-replaced and sanitised) HTML of a CMS page. Only the sanitised
      * output is cached; the fingerprint covers the page version, its last update, the

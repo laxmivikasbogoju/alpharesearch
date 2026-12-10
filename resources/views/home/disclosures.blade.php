@@ -13,12 +13,8 @@
                 </x-site.accordion-item>
             @endforeach
 
-            <x-site.accordion-item id="acc-complaints-monthly" title="Monthly Complaints Status" summary="Complaints received, resolved and pending, month by month." :href="route('pages.complaints')">
-                <x-site.complaints-monthly :stats="$complaintStats" />
-            </x-site.accordion-item>
-
-            <x-site.accordion-item id="acc-complaints-annual" title="Annual Complaints Trend" summary="Financial-year-wise disposal of complaints." :href="route('pages.complaints')">
-                <x-site.complaints-annual :trend="$complaintTrend" />
+            <x-site.accordion-item id="acc-complaints" title="Complaints Status" summary="Complaints by source, and the monthly and annual disposal of complaints." :href="route('pages.complaints')">
+                <x-site.complaints-status :stats="$complaintStats" />
             </x-site.accordion-item>
 
             @foreach ($pagesAfterComplaints as $page)

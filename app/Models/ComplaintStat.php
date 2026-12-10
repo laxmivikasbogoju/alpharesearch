@@ -15,7 +15,7 @@ class ComplaintStat extends Model
 
     protected $fillable = [
         'month', 'pending_at_start', 'received', 'resolved', 'pending_at_end',
-        'pending_over_3_months', 'avg_resolution_days', 'received_by_source', 'is_manual',
+        'pending_over_3_months', 'avg_resolution_days', 'received_by_source', 'by_source', 'is_manual',
     ];
 
     protected function casts(): array
@@ -24,6 +24,7 @@ class ComplaintStat extends Model
             'month' => 'date',
             'avg_resolution_days' => 'decimal:2',
             'received_by_source' => 'array',
+            'by_source' => 'array',
             'is_manual' => 'boolean',
         ];
     }

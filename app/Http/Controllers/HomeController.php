@@ -21,8 +21,7 @@ class HomeController extends Controller
             'plans' => PublicContentCache::activePlans(),
             'pagesBeforeComplaints' => $pages->slice(0, $splitAt),
             'pagesAfterComplaints' => $pages->slice($splitAt),
-            'complaintStats' => PublicContentCache::latestComplaintStats(12),
-            'complaintTrend' => PublicContentCache::complaintTrend(),
+            'complaintStats' => PublicContentCache::complaintStats(),
         ]);
     }
 }
