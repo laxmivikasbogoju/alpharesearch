@@ -26,7 +26,7 @@ it('builds the three disclosure tables with grand totals', function () {
         ComplaintStat::create(['month' => $month, 'pending_at_start' => $start, 'received' => $rec, 'resolved' => $res, 'pending_at_end' => $end, 'is_manual' => true]);
     }
 
-    $d = new ComplaintDisclosure(ComplaintStat::all()->shuffle());
+    $d = new ComplaintDisclosure(ComplaintStat::all()->shuffle(), '2026-02', CarbonImmutable::parse('2026-05-01'));
 
     expect($d->latest()->month->format('Y-m'))->toBe('2026-05')
         // Monthly trend: only FY 2026-27 (April onwards), oldest first.
@@ -35,8 +35,29 @@ it('builds the three disclosure tables with grand totals', function () {
         // Annual: oldest year first.
         ->and($d->annual()->pluck('fy')->all())->toBe(['2025-26', '2026-27'])
         ->and(ComplaintDisclosure::total($d->annual()))->toBe(['pending_at_start' => 0, 'received' => 6, 'resolved' => 5, 'pending_at_end' => 1])
-        // Manual month without a breakdown: source figures unknown.
-        ->and($d->bySource()[0]['received'])->toBeNull();
+        // Manual month without a breakdown: source rows show 0.
+        ->and($d->bySource()[0]['received'])->toBe(0);
+});
+
+it('fills months with no published figures with zeros from the start month', function () {
+    ComplaintStat::create(['month' => '2026-09-01', 'pending_at_start' => 0, 'received' => 2, 'resolved' => 1, 'pending_at_end' => 1, 'is_manual' => true]);
+
+    $d = new ComplaintDisclosure(ComplaintStat::all(), '2026-08', CarbonImmutable::parse('2026-11-01'));
+
+    expect($d->monthlyTrend()->map(fn ($s) => $s->month->format('M Y').':'.$s->pending_at_start.'/'.$s->received.'/'.$s->resolved.'/'.$s->pending_at_end)->all())
+        ->toBe(['Aug 2026:0/0/0/0', 'Sep 2026:0/2/1/1', 'Oct 2026:1/0/0/1', 'Nov 2026:1/0/0/1'])
+        ->and($d->latest()->month->format('Y-m'))->toBe('2026-11')
+        ->and($d->annual()->all())->toBe([['fy' => '2026-27', 'pending_at_start' => 0, 'received' => 2, 'resolved' => 1, 'pending_at_end' => 1]]);
+});
+
+it('shows zeros instead of "no data" when nothing has been published', function () {
+    config(['ra.complaints_disclosure_start' => now()->subMonthsNoOverflow(2)->format('Y-m')]);
+
+    $this->get(route('pages.complaints'))
+        ->assertOk()
+        ->assertDontSee('No complaints data published yet')
+        ->assertSee(now()->subMonthNoOverflow()->format('F Y'))
+        ->assertSee(ComplaintStat::financialYearOf(now()->subMonthNoOverflow()));
 });
 
 it('shows the complaints status tables on the complaints page', function () {

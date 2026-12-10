@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\ComplaintStat;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,10 +24,49 @@ class ComplaintDisclosure
     /** @var Collection<int, ComplaintStat> ascending by month */
     private Collection $rows;
 
-    /** @param  Collection<int, ComplaintStat>  $rows  any order */
-    public function __construct(Collection $rows)
+    /** First disclosed month, if a start month is set. */
+    private ?CarbonImmutable $from = null;
+
+    /**
+     * @param  Collection<int, ComplaintStat>  $rows  any order
+     * @param  string|null  $start  first month to disclose (YYYY-MM); default config('ra.complaints_disclosure_start')
+     * @param  CarbonInterface|null  $until  last month to disclose; default last month (or the newest row, if later)
+     */
+    public function __construct(Collection $rows, ?string $start = null, ?CarbonInterface $until = null)
     {
-        $this->rows = $rows->sortBy(fn (ComplaintStat $s) => $s->month->getTimestamp())->values();
+        $rows = $rows->sortBy(fn (ComplaintStat $s) => $s->month->getTimestamp())->values();
+        $start ??= config('ra.complaints_disclosure_start');
+
+        if (! $start) {
+            $this->rows = $rows;
+
+            return;
+        }
+
+        // Every month from the start to the last month gets a row; months with no
+        // published figures are zero, carrying forward the previous month's pending.
+        $from = $this->from = CarbonImmutable::parse($start.'-01')->startOfMonth();
+        $until = CarbonImmutable::parse($until ?? now()->subMonthNoOverflow())->startOfMonth();
+        if ($rows->isNotEmpty() && $rows->last()->month->greaterThan($until)) {
+            $until = CarbonImmutable::parse($rows->last()->month)->startOfMonth();
+        }
+
+        $byMonth = $rows->keyBy(fn (ComplaintStat $s) => $s->month->format('Y-m'));
+        $earlier = $rows->filter(fn (ComplaintStat $s) => $s->month->lessThan($from));
+        $carry = (int) ($earlier->last()?->pending_at_end ?? 0);
+
+        $filled = collect();
+        for ($m = $from; $m->lte($until); $m = $m->addMonthNoOverflow()) {
+            $row = $byMonth->get($m->format('Y-m')) ?? new ComplaintStat([
+                'month' => $m->toDateString(),
+                'pending_at_start' => $carry, 'received' => 0, 'resolved' => 0,
+                'pending_at_end' => $carry, 'pending_over_3_months' => 0,
+            ]);
+            $filled->push($row);
+            $carry = (int) $row->pending_at_end;
+        }
+
+        $this->rows = $earlier->concat($filled)->values();
     }
 
     public function latest(): ?ComplaintStat
@@ -34,28 +75,25 @@ class ComplaintDisclosure
     }
 
     /**
-     * Table 1 rows (one per source group). Figures are null when a manually entered
-     * month has no per-source breakdown.
+     * Table 1 rows (one per source group). Figures not recorded per source (e.g. a
+     * manually entered month) show as 0; the grand total always uses the month's totals.
      *
-     * @return list<array{label: string, pending_at_start: ?int, received: ?int, resolved: ?int, pending_at_end: ?int, pending_over_3_months: ?int, avg_resolution_days: ?float}>
+     * @return list<array{label: string, pending_at_start: int, received: int, resolved: int, pending_at_end: int, pending_over_3_months: int, avg_resolution_days: ?float}>
      */
     public function bySource(): array
     {
-        $stat = $this->latest();
-        $breakdown = $stat?->by_source;
-        // A month with no complaints at all has a trivially empty breakdown.
-        $allZero = $stat && ! $stat->pending_at_start && ! $stat->received && ! $stat->resolved && ! $stat->pending_at_end;
+        $breakdown = $this->latest()?->by_source ?? [];
 
         $rows = [];
         foreach (self::SOURCE_LABELS as $key => $label) {
-            $f = $breakdown[$key] ?? ($allZero ? ['pending_at_start' => 0, 'received' => 0, 'resolved' => 0, 'pending_at_end' => 0, 'pending_over_3_months' => 0] : []);
+            $f = $breakdown[$key] ?? [];
             $rows[] = [
                 'label' => $label,
-                'pending_at_start' => isset($f['pending_at_start']) ? (int) $f['pending_at_start'] : null,
-                'received' => isset($f['received']) ? (int) $f['received'] : null,
-                'resolved' => isset($f['resolved']) ? (int) $f['resolved'] : null,
-                'pending_at_end' => isset($f['pending_at_end']) ? (int) $f['pending_at_end'] : null,
-                'pending_over_3_months' => isset($f['pending_over_3_months']) ? (int) $f['pending_over_3_months'] : null,
+                'pending_at_start' => (int) ($f['pending_at_start'] ?? 0),
+                'received' => (int) ($f['received'] ?? 0),
+                'resolved' => (int) ($f['resolved'] ?? 0),
+                'pending_at_end' => (int) ($f['pending_at_end'] ?? 0),
+                'pending_over_3_months' => (int) ($f['pending_over_3_months'] ?? 0),
                 'avg_resolution_days' => isset($f['avg_resolution_days']) ? (float) $f['avg_resolution_days'] : null,
             ];
         }
@@ -76,7 +114,10 @@ class ComplaintDisclosure
         }
         $fy = ComplaintStat::financialYearOf($latest->month);
 
-        return $this->rows->filter(fn (ComplaintStat $s) => ComplaintStat::financialYearOf($s->month) === $fy)->values();
+        return $this->rows
+            ->filter(fn (ComplaintStat $s) => ComplaintStat::financialYearOf($s->month) === $fy)
+            ->filter(fn (ComplaintStat $s) => ! $this->from || ! $s->month->lessThan($this->from))
+            ->values();
     }
 
     /**

@@ -62,6 +62,10 @@ return [
         'nism_certificate_url' => env('RA_NISM_CERTIFICATE_URL', ''), // footer "NISM Certificate" link; blank = not shown
     ],
 
+    // Public complaints disclosure: first month shown (YYYY-MM). Months from here to last
+    // month with no published figures are shown as zero.
+    'complaints_disclosure_start' => env('RA_COMPLAINTS_DISCLOSURE_START', '2026-08'),
+
     /*
     | Regulator / public grievance resources. VERIFY these against sebi.gov.in
     | before go-live (listed in COMPLIANCE_TODO.md).

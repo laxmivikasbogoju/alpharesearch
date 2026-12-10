@@ -8,9 +8,7 @@
     $monthlyTotal = \App\Support\ComplaintDisclosure::total($monthly);
     $annualTotal = \App\Support\ComplaintDisclosure::total($annual);
 
-    $num = fn ($v) => $v === null ? '—' : $v;
     $avg = fn ($v) => $v === null ? 'N.A.' : rtrim(rtrim(number_format((float) $v, 2), '0'), '.').' days';
-    $sum = fn (string $k) => collect($bySource)->every(fn ($r) => $r[$k] !== null) ? collect($bySource)->sum($k) : null;
 
     $table = 'w-full min-w-[40rem] border-collapse text-sm tabular-nums';
     $th = 'border border-sand-300 bg-sand px-3 py-2.5 text-center align-middle font-semibold text-ink-900';
@@ -44,21 +42,21 @@
                     @foreach ($bySource as $i => $row)
                         <tr>
                             <th scope="row" class="{{ $tdLabel }}">{{ $row['label'] }}</th>
-                            <td class="{{ $td }}">{{ $num($row['pending_at_start']) }}</td>
-                            <td class="{{ $td }}">{{ $num($row['received']) }}</td>
-                            <td class="{{ $td }}">{{ $num($row['resolved']) }}</td>
-                            <td class="{{ $td }}">{{ $num($row['pending_at_end']) }}</td>
-                            <td class="{{ $td }}">{{ $num($row['pending_over_3_months']) }}</td>
+                            <td class="{{ $td }}">{{ $row['pending_at_start'] }}</td>
+                            <td class="{{ $td }}">{{ $row['received'] }}</td>
+                            <td class="{{ $td }}">{{ $row['resolved'] }}</td>
+                            <td class="{{ $td }}">{{ $row['pending_at_end'] }}</td>
+                            <td class="{{ $td }}">{{ $row['pending_over_3_months'] }}</td>
                             <td class="{{ $td }}">{{ $avg($row['avg_resolution_days']) }}</td>
                         </tr>
                     @endforeach
                     <tr class="{{ $totalRow }}">
                         <th scope="row" class="{{ $tdLabel }} !font-semibold">Grand Total</th>
-                        <td class="{{ $td }} !text-ink-900">{{ $latest ? $latest->pending_at_start : $num($sum('pending_at_start')) }}</td>
-                        <td class="{{ $td }} !text-ink-900">{{ $latest ? $latest->received : $num($sum('received')) }}</td>
-                        <td class="{{ $td }} !text-ink-900">{{ $latest ? $latest->resolved : $num($sum('resolved')) }}</td>
-                        <td class="{{ $td }} !text-ink-900">{{ $latest ? $latest->pending_at_end : $num($sum('pending_at_end')) }}</td>
-                        <td class="{{ $td }} !text-ink-900">{{ $latest ? $latest->pending_over_3_months : $num($sum('pending_over_3_months')) }}</td>
+                        <td class="{{ $td }} !text-ink-900">{{ $latest?->pending_at_start ?? 0 }}</td>
+                        <td class="{{ $td }} !text-ink-900">{{ $latest?->received ?? 0 }}</td>
+                        <td class="{{ $td }} !text-ink-900">{{ $latest?->resolved ?? 0 }}</td>
+                        <td class="{{ $td }} !text-ink-900">{{ $latest?->pending_at_end ?? 0 }}</td>
+                        <td class="{{ $td }} !text-ink-900">{{ $latest?->pending_over_3_months ?? 0 }}</td>
                         <td class="{{ $td }} !text-ink-900">{{ $avg($latest?->avg_resolution_days) }}</td>
                     </tr>
                 </tbody>
