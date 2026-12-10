@@ -1,5 +1,9 @@
 @php
     $reg = config('ra.regulator');
+    $local = $reg['sebi_local_office'];
+    $nismUrl = config('ra.analyst.nism_certificate_url');
+    $link = 'underline underline-offset-2 hover:text-white';
+    $raName = trim(config('ra.name_prefix', '').' '.ra_setting('name'));
     $social = array_filter([
         'X (Twitter)' => ra_setting('social.x'),
         'LinkedIn' => ra_setting('social.linkedin'),
@@ -62,17 +66,47 @@
                 <li><a href="{{ $reg['sebi_investor_url'] }}" target="_blank" rel="noopener noreferrer" class="text-ink-300 hover:text-white">SEBI Investor Website ↗</a></li>
                 <li><a href="{{ $reg['cybercrime_url'] }}" target="_blank" rel="noopener noreferrer" class="text-ink-300 hover:text-white">National Cyber Crime Portal ↗</a> <span class="text-ink-400">(helpline {{ $reg['cybercrime_helpline'] }})</span></li>
             </ul>
-            <div class="mt-5 rounded-xl border border-ink-800 bg-ink-900/60 p-4 text-xs leading-relaxed text-ink-300">
-                <p class="font-semibold text-ink-100">SEBI Office</p>
-                <p class="mt-1">{{ $reg['sebi_address'] }}</p>
-                <p class="mt-1">Toll-free helpline: {{ implode(' / ', $reg['sebi_toll_free']) }}</p>
+            <div class="mt-5 space-y-3 rounded-xl border border-ink-800 bg-ink-900/60 p-4 text-xs leading-relaxed text-ink-300">
+                <div>
+                    <p class="font-semibold text-ink-100">SEBI Office Details</p>
+                    <p class="mt-1">{{ $reg['sebi_address'] }}</p>
+                </div>
+                <div>
+                    <p class="font-semibold text-ink-100">SEBI Local Office Details</p>
+                    <p class="mt-1">{{ $local['address'] }}</p>
+                </div>
+                <div>
+                    <p class="font-semibold text-ink-100">Contact</p>
+                    <p class="mt-1">
+                        Tel. Board: <a href="tel:{{ preg_replace('/[^\d+]/', '', $local['tel']) }}" class="{{ $link }}">{{ $local['tel'] }}</a>
+                        · E-mail: <a href="mailto:{{ $local['email'] }}" class="{{ $link }}">{{ $local['email'] }}</a>
+                    </p>
+                    <p class="mt-1">
+                        Tel: @foreach ($reg['sebi_tel'] as $tel)<a href="tel:{{ preg_replace('/[^\d+]/', '', $tel) }}" class="{{ $link }}">{{ $tel }}</a>@if (! $loop->last) / @endif @endforeach
+                        · Fax: {{ $reg['sebi_fax'] }}
+                        · E-mail: <a href="mailto:{{ $reg['sebi_email'] }}" class="{{ $link }}">{{ $reg['sebi_email'] }}</a>
+                    </p>
+                    <p class="mt-1">
+                        Toll Free Investor Helpline: @foreach ($reg['sebi_toll_free'] as $tf)<a href="tel:{{ preg_replace('/\D/', '', $tf) }}" class="font-semibold text-ink-100 {{ $link }}">{{ $tf }}</a>@if (! $loop->last) / @endif @endforeach
+                    </p>
+                    <p class="mt-2 flex flex-wrap gap-x-2 gap-y-1">
+                        <a href="{{ $reg['scores_url'] }}" target="_blank" rel="noopener noreferrer" class="{{ $link }}">SEBI SCORES<span class="sr-only"> (opens in a new tab)</span></a>
+                        <span aria-hidden="true">|</span>
+                        <a href="{{ $reg['smart_odr_url'] }}" target="_blank" rel="noopener noreferrer" class="{{ $link }}">SMART ODR<span class="sr-only"> (opens in a new tab)</span></a>
+                        @if ($nismUrl)
+                            <span aria-hidden="true">|</span>
+                            <a href="{{ $nismUrl }}" target="_blank" rel="noopener noreferrer" class="{{ $link }}">NISM Certificate<span class="sr-only"> (opens in a new tab)</span></a>
+                        @endif
+                    </p>
+                </div>
             </div>
         </div>
     </div>
 
     <div class="border-t border-ink-800">
         <div class="container-site space-y-3 py-8 text-xs leading-relaxed text-ink-400">
-            <p><strong class="text-ink-200">Investment in securities market are subject to market risks. Read all the related documents carefully before investing.</strong></p>
+            <p><strong class="text-ink-100">Attention Investor:</strong> <span class="text-ink-200">Investment in securities market are subject to market risks. Read all the related documents carefully before investing.</span></p>
+            <p class="text-ink-200">{{ $raName }} – SEBI Registered {{ ra_setting('type') }} Research Analyst · Registration No.: <strong class="text-white">{{ ra_setting('sebi_reg_no') }}</strong></p>
             <p>Registration granted by SEBI, enlistment as RA with Exchange and certification from NISM in no way guarantee performance of the intermediary or provide any assurance of returns to investors.</p>
             <p>{{ $reg['fno_study_line'] }} The securities quoted, if any, are for illustration only and are not recommendatory.</p>
             <p class="flex flex-col gap-1 pt-2 sm:flex-row sm:justify-between">

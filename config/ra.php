@@ -59,6 +59,7 @@ return [
         'experience' => env('RA_ANALYST_EXPERIENCE') ?: '6+ years in financial markets',
         'bio' => env('RA_ANALYST_BIO') ?: 'Mr. Banavatu Sai Dinesh holds a Bachelor of Technology in Information Technology, has successfully passed Level I of the Chartered Market Technician (CMT) Program conducted by the CMT Association, has cleared NISM Series XV – Research Analyst, and has over six years of experience in financial markets.',
         'photo_url' => env('RA_ANALYST_PHOTO_URL', ''), // blank = placeholder illustration
+        'nism_certificate_url' => env('RA_NISM_CERTIFICATE_URL', ''), // footer "NISM Certificate" link; blank = not shown
     ],
 
     /*
@@ -68,6 +69,15 @@ return [
     'regulator' => [
         'sebi_address' => 'Securities and Exchange Board of India, SEBI Bhavan, Plot No. C4-A, "G" Block, Bandra-Kurla Complex, Bandra (East), Mumbai 400051, Maharashtra',
         'sebi_toll_free' => ['1800 266 7575', '1800 22 7575'],
+        'sebi_tel' => ['+91-22-26449000', '+91-22-40459000'],
+        'sebi_fax' => '+91-22-26449019-22 / 40459019-22',
+        'sebi_email' => 'sebi@sebi.gov.in',
+        // SEBI local/regional office shown in the footer.
+        'sebi_local_office' => [
+            'address' => 'NBCC Complex, Office Tower-1, 8th Floor, Plate B, East Kidwai Nagar, New Delhi – 110023',
+            'tel' => '+91-011-69012998',
+            'email' => 'sebinro@sebi.gov.in',
+        ],
         'scores_url' => 'https://scores.sebi.gov.in',
         'smart_odr_url' => 'https://smartodr.in',
         'sebi_investor_url' => 'https://investor.sebi.gov.in',
