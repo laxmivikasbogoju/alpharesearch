@@ -1,4 +1,4 @@
-<section id="contact" class="scroll-mt-24 py-20" aria-labelledby="contact-title">
+<section id="contact" class="py-20" aria-labelledby="contact-title">
     <div class="container-site grid gap-10 lg:grid-cols-12">
         <div class="lg:col-span-5">
             <p class="eyebrow">Contact &amp; Onboarding Desk</p>

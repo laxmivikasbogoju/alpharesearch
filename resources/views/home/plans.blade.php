@@ -1,4 +1,4 @@
-<section id="plans" class="scroll-mt-24 py-20" aria-labelledby="plans-title">
+<section id="plans" class="py-20" aria-labelledby="plans-title">
     <div class="container-site">
         <div class="max-w-2xl">
             <p class="eyebrow">Research Plans</p>

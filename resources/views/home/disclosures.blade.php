@@ -1,4 +1,4 @@
-<section id="disclosures" class="scroll-mt-24 border-t border-sand-300/60 bg-white/60 py-20" aria-labelledby="disclosures-title">
+<section id="disclosures" class="border-t border-sand-300/60 bg-white/60 py-20" aria-labelledby="disclosures-title">
     <div class="container-site">
         <div class="max-w-2xl">
             <p class="eyebrow">Compliance &amp; Disclosures</p>

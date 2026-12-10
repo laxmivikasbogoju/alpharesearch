@@ -1,5 +1,5 @@
 @php $reg = config('ra.regulator'); @endphp
-<section id="compliance" class="scroll-mt-24 py-20" aria-labelledby="grievance-title">
+<section id="compliance" class="py-20" aria-labelledby="grievance-title">
     <div class="container-site">
         <div class="max-w-2xl">
             <p class="eyebrow">Compliance &amp; Grievance Desk</p>

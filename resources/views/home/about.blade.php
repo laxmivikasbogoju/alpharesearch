@@ -1,5 +1,5 @@
 @php $photo = ra_setting('analyst.photo_url'); @endphp
-<section id="about" class="scroll-mt-24 border-y border-sand-300/60 bg-white/60 py-20" aria-labelledby="about-title">
+<section id="about" class="border-y border-sand-300/60 bg-white/60 py-20" aria-labelledby="about-title">
     <div class="container-site grid gap-12 lg:grid-cols-12">
         @if ($photo)
             <div class="lg:col-span-4">

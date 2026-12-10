@@ -3,25 +3,9 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import focus from '@alpinejs/focus';
 import collapse from '@alpinejs/collapse';
-import Lenis from 'lenis';
-import 'lenis/dist/lenis.css';
 
 Alpine.plugin(focus);
 Alpine.plugin(collapse);
-
-/**
- * Eased (inertia) page scrolling. Skipped for users who prefer reduced motion,
- * so they keep native scrolling. Scrollable areas inside modals/menus still
- * scroll natively (allowNestedScroll); add data-lenis-prevent to opt anything else out.
- */
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.lenis = new Lenis({
-        autoRaf: true,
-        lerp: 0.06,             // lower = smoother/slower easing (was 0.1)
-        wheelMultiplier: 0.9,   // slightly shorter distance per wheel notch        allowNestedScroll: true,
-        anchors: { offset: -96 }, // matches the 6rem sticky-header scroll-padding
-    });
-}
 
 /**
  * Investor disclaimer gate. The modal is rendered server-side (visible without JS);
@@ -68,8 +52,34 @@ Alpine.data('siteNav', (sectionIds = []) => ({
         if (!sections.length) return; // not on the home page
 
         let ticking = false;
+
+        // When a link to a section is clicked, underline that section straight away
+        // and hold it while the page scrolls there. Otherwise the highlight would
+        // pass through the sections in between, and a section near the bottom of
+        // the page (which can't scroll up to the header) would never be picked.
+        let locked = '';
+        let unlockTimer = null;
+        const lockTo = (id) => {
+            locked = id;
+            this.active = id;
+            clearTimeout(unlockTimer);
+            unlockTimer = setTimeout(() => (locked = ''), 1000); // released early once scrolling stops
+        };
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest('a[href*="#"]');
+            if (!a || a.pathname !== location.pathname || a.origin !== location.origin) return;
+            const id = decodeURIComponent(a.hash.slice(1));
+            if (sectionIds.includes(id)) lockTo(id);
+        });
+        const initial = decodeURIComponent(location.hash.slice(1));
+        if (sectionIds.includes(initial)) lockTo(initial);
+
         const update = () => {
             ticking = false;
+            if (locked) {
+                this.active = locked;
+                return;
+            }
             const line = 120; // just below the sticky header
             const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
             let current = '';
@@ -88,6 +98,12 @@ Alpine.data('siteNav', (sectionIds = []) => ({
             this.active = current;
         };
         const onScroll = () => {
+            if (locked) {
+                // Keep the clicked section until the scroll has been still for 150ms.
+                clearTimeout(unlockTimer);
+                unlockTimer = setTimeout(() => (locked = ''), 150);
+                return;
+            }
             if (!ticking) {
                 ticking = true;
                 requestAnimationFrame(update);
